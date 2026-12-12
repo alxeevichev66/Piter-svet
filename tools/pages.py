@@ -18,7 +18,7 @@ HOME = (ROOT / "index.html").read_text(encoding="utf-8")
 TODAY = "2026-11-16"
 
 HOURS = {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "10:00", "closes": "22:00"}
-PROVIDER = {"@type": "Electrician", "name": "Питер-Свет", "telephone": "+7-960-160-44-25", "url": BASE + "/", "openingHoursSpecification": HOURS}
+PROVIDER = {"@type": "Electrician", "name": "Токоград", "telephone": "+7-960-160-44-25", "url": BASE + "/", "openingHoursSpecification": HOURS}
 AREA = [{"@type": "City", "name": "Санкт-Петербург"}, {"@type": "AdministrativeArea", "name": "Ленинградская область"}]
 
 
@@ -84,14 +84,14 @@ def page(path, title, desc, h1, crumbs, main_html, graph):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} — Питер-Свет</title>
+<title>{title} — Токоград</title>
 <meta name="description" content="{desc}">
 <meta name="article:modified" content="{TODAY}">
 <link rel="canonical" href="{url}">
 <meta name="theme-color" content="#161C1C">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:site_name" content="Питер-Свет">
+<meta property="og:site_name" content="Токоград">
 <meta property="og:title" content="{h1}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
@@ -169,7 +169,7 @@ SERVICES = [
       + h2('Почему одна бригада лучше, чем несколько мастеров')
       + compare("Разные мастера", ["Каждый отвечает только за свой кусок", "Схему никто не видит целиком", "Ошибку ищут и перекладывают друг на друга"],
                 "Одна бригада под ключ", ["Один проект на всю сеть", "Одна гарантия от 3 лет", "Понятно, кто отвечает за результат"])
-      + p('Подробно о каждом этапе — в статьях <a href="/blog/zamena-provodki-v-kvartire/">«Замена проводки в квартире»</a> и '
+      + p('Подробно о каждом этапе — в статьях <a href="/uslugi/zamena-provodki-v-kvartire-spb/">«Замена проводки в квартире»</a> и '
           '<a href="/blog/sborka-elektroshchita-v-kvartire/">«Сборка электрощита в квартире»</a>.')
     ),
   },
@@ -203,7 +203,7 @@ SERVICES = [
                     ("Розетки и проверка", "Чистовой монтаж, замеры, подписи", "Схема и фото трасс на руки", "По числу точек")])
       + h2('Сроки') + TERMS + TERMS_P
       + callout('tip', 'Сфотографируйте стены с проложенным кабелем до штукатурки. Потом будет понятно, где можно сверлить под полки и телевизор.')
-      + p('Как считается цена — в статье <a href="/blog/stoimost-zameny-provodki-spb/">«Сколько стоит замена проводки в квартире в СПб»</a>. '
+      + p('Как считается цена — в статье <a href="/blog/stoimost-zameny-provodki-spb/">«От чего зависит смета на замену проводки»</a>. '
           'Если у вас старая алюминиевая сеть — <a href="/blog/alyuminievaya-provodka-na-mednuyu/">про замену алюминия на медь</a>.')
     ),
   },
@@ -238,7 +238,7 @@ SERVICES = [
       + h2('Сроки')
       + bars([('1-комнатная', 9, '5–9 дней'), ('2-комнатная', 12, '7–12 дней')], 'Сроки под ключ')
       + TERMS_P
-      + p('Подробнее об особенностях — в статье <a href="/blog/zamena-provodki-v-hrushchevke/">«Замена проводки в хрущевке»</a>.')
+      + p('Подробнее об особенностях — в статье <a href="/uslugi/zamena-provodki-v-hrushchevke-spb/">«Замена проводки в хрущевке»</a>.')
     ),
   },
   {
@@ -421,7 +421,7 @@ def build_cases():
         path = f"/raboty/{c['slug']}/"
         crumbs = [("Главная", "/"), ("Примеры работ", "/raboty/"), (c["title"].split(",")[0], None)]
         rows = [(f"{i}", a, b) for i, (a, b) in enumerate(c["lines"], 1)]
-        body = (p(f'<b>Двухкомнатная квартира 43 м² у метро «Проспект Ветеранов»</b>: бригада «Питер-Света» из трёх мастеров сделала черновую электрику '
+        body = (p(f'<b>Двухкомнатная квартира 43 м² у метро «Проспект Ветеранов»</b>: бригада «Токограда» из трёх мастеров сделала черновую электрику '
                   'за четыре дня: проложила новые линии, собрала и подписала щит, подготовила выводы под технику и свет до отделки.')
                 + facts(c["facts"], "Объект в цифрах")
                 + '      </article>\n\n      <section class="section"><div class="tile works" data-tile>\n'
@@ -451,11 +451,11 @@ def build_cases():
         f'<span class="post-card__more">Смотреть объект →</span></a>' for c in CASES)
     main = (f'      <section class="section" style="gap:22px">\n'
             f'        <div class="section__head"><span class="kicker">Портфолио</span><h1 class="h2">Примеры работ</h1></div>\n'
-            f'        <p class="lead-text">Объекты бригады «Питер-Света» в Санкт-Петербурге: площадь, сроки, что сделали, фото с объекта. '
+            f'        <p class="lead-text">Объекты бригады «Токограда» в Санкт-Петербурге: площадь, сроки, что сделали, фото с объекта. '
             f'Больше фото — в разделе <a href="/#works">«Наши работы»</a> на главной.</p>\n'
             f'        <div class="posts">\n{cards}\n        </div>\n      </section>\n\n' + CTA)
     crumbs = [("Главная", "/"), ("Примеры работ", None)]
-    page("/raboty/", "Примеры работ электрика в СПб", "Примеры работ бригады «Питер-Свет»: замена проводки и черновая электрика в квартирах Санкт-Петербурга — площадь, сроки, фото с объекта.",
+    page("/raboty/", "Примеры работ электрика в СПб", "Примеры работ бригады «Токоград»: замена проводки и черновая электрика в квартирах Санкт-Петербурга — площадь, сроки, фото с объекта.",
          "Примеры работ", crumbs, main, [crumbs_ld(crumbs)])
 
 

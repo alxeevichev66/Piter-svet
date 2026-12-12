@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Сборка служебных файлов сайта Питер-Свет. Без зависимостей, только стандартный Python 3.
+Сборка служебных файлов сайта Токоград. Без зависимостей, только стандартный Python 3.
 
 Что делает:
   1. Находит статьи в blog/<адрес>/index.html и пересобирает список карточек в blog/index.html
@@ -40,9 +40,8 @@ def meta(text: str, name: str) -> str:
 
 
 def title(text: str) -> str:
-    m = re.search(r"<title>(.*?)</title>", text, re.S)
-    t = html.unescape(m.group(1).strip()) if m else ""
-    return re.sub(r"\s+—\s+Питер-Свет$", "", t)
+    m = re.search(r"<h1[^>]*>(.*?)</h1>", text, re.S)
+    return html.unescape(re.sub(r"<[^>]+>", "", m.group(1)).strip()) if m else ""
 
 
 def human_date(iso: str) -> str:
@@ -227,7 +226,7 @@ NAV_HTML = ('<nav class="nav" aria-label="Разделы"><a href="/uslugi/">У�
 FOOT_HTML = ('<nav aria-label="Нижнее меню"><a href="/uslugi/">Услуги</a><a href="/kalkulyator/">Цены</a><a href="/blog/">Статьи</a>'
              '<a href="/privacy/">Конфиденциальность</a><a href="tel:+79601604425">+7 960 160-44-25</a></nav>')
 LOGO_OLD = '<img class="logo__img" src="/assets/img/logo-96.webp" alt=""'
-LOGO_NEW = '<img class="logo__img" src="/assets/img/logo-96.webp" alt="Питер-Свет"'
+LOGO_NEW = '<img class="logo__img" src="/assets/img/logo-96.webp" alt="Токоград"'
 
 
 def build_chrome():
@@ -246,7 +245,7 @@ def build_chrome():
 
 
 # ---------------------------------------------------------------- автор и ссылка на услугу в статьях
-AUTHOR = {"name": "Алексей Лебедев", "job": "Мастер-электрик, руководитель бригады «Питер-Света», опыт более 6 лет",
+AUTHOR = {"name": "Алексей Лебедев", "job": "Мастер-электрик, руководитель бригады «Токограда», опыт более 6 лет",
           "photo": "/assets/img/author.webp"}   # фото появится — положить файл, блок подхватит сам
 SERVICE_LINKS = [  # (условие, адрес, название) — первая подходящая строка
     (lambda p: "hrushch" in p["slug"], "/uslugi/zamena-provodki-v-hrushchevke-spb/", "Замена проводки в хрущевке в СПб"),
@@ -280,7 +279,7 @@ def build_author_and_service(posts):
             i = new.find("      </article>")
             new = new[:i] + "<!-- SERVICE:START — собирается tools/build.py -->\n<!-- SERVICE:END -->\n" + new[i:]
         new = replace_block(new, "SERVICE", svc)
-        person = {"@type": "Person", "name": AUTHOR["name"], "jobTitle": AUTHOR["job"], "worksFor": {"@type": "Organization", "name": "Питер-Свет"}}
+        person = {"@type": "Person", "name": AUTHOR["name"], "jobTitle": AUTHOR["job"], "worksFor": {"@type": "Organization", "name": "Токоград"}}
         new = re.sub(r'"author": \{[^{}]*(\{[^{}]*\}[^{}]*)*\}', '"author": ' + json.dumps(person, ensure_ascii=False), new, count=1)
         if mod:
             new = re.sub(r'"dateModified": "[^"]*"', f'"dateModified": "{mod}"', new, count=1)
