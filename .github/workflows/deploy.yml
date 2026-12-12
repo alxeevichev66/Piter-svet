@@ -70,7 +70,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, re, urllib.request
-          host = "xn----dtbhcl5bjjfg.xn--p1ai"
+          host = "tokograd.ru"
           key = open("tools/indexnow_key.txt").read().strip()
           urls = re.findall(r"<loc>(.*?)</loc>", open("sitemap.xml", encoding="utf-8").read())
           body = json.dumps({"host": host, "key": key, "keyLocation": f"https://{host}/{key}.txt", "urlList": urls}).encode()
