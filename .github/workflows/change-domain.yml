@@ -1,0 +1,54 @@
+# Разовая замена домена на tokograd.ru. Запуск: Actions → Change domain → Run workflow
+name: Change domain
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  change:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Заменить домен
+        run: |
+          python3 - <<'PY'
+          import re, subprocess
+          old = re.compile(r'xn----dtbhcl5bjjfg\.xn--p1ai|питер-свет\.рф', re.I)
+          skip = ('.github/', 'docs/metrika.json', 'docs/seo-report.md', '.htaccess')
+          files = subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0')
+          total = 0
+          for f in files:
+              if not f or f.startswith(skip):
+                  continue
+              try:
+                  text = open(f, encoding='utf-8', newline='').read()
+              except (UnicodeDecodeError, FileNotFoundError):
+                  continue
+              new, n = old.subn('tokograd.ru', text)
+              new = new.replace('HOST_PART = "xn----dtbhcl5bjjfg"', 'HOST_PART = "tokograd"')
+              new = new.replace(' tokograd.ru в punycode', ' основной домен').replace(' (это tokograd.ru)', '')
+              if new != text:
+                  open(f, 'w', encoding='utf-8', newline='').write(new)
+                  total += n
+                  print(f, n)
+          h = open('.htaccess', encoding='utf-8', newline='').read()
+          if 'tokograd' not in h:
+              rule = ('  # Старый домен → tokograd.ru\n'
+                      '  RewriteCond %{HTTP_HOST} ^(www\\.)?xn----dtbhcl5bjjfg\\.xn--p1ai$ [NC]\n'
+                      '  RewriteRule ^ https://tokograd.ru%{REQUEST_URI} [R=301,L]\n\n')
+              h = h.replace('  # Всегда https', rule + '  # Всегда https', 1)
+              open('.htaccess', 'w', encoding='utf-8', newline='').write(h)
+          print('Заменено:', total)
+          PY
+
+      - name: Сохранить в main
+        run: |
+          git config user.name "domain-bot"
+          git config user.email "domain-bot@users.noreply.github.com"
+          git add -u
+          git diff --cached --quiet || git commit -m "Переезд на tokograd.ru"
+          git push
