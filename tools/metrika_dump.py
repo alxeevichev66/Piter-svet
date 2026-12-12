@@ -9,7 +9,7 @@ from datetime import date
 from pathlib import Path
 
 T = os.environ["YANDEX_TOKEN"].strip()
-C = 114262207
+C = 115047857
 API = "https://api-metrika.yandex.net"
 START = "2026-10-01"
 

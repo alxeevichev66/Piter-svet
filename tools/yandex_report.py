@@ -10,7 +10,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 TOKEN = os.environ.get("YANDEX_TOKEN", "").strip()
-COUNTER = 114262207
+COUNTER = 115047857
 HOST_PART = "tokograd"
 WM = "https://api.webmaster.yandex.net/v4"
 MT = "https://api-metrika.yandex.net"
