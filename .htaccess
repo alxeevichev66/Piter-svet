@@ -7,6 +7,10 @@ ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Старый домен → tokograd.ru
+  RewriteCond %{HTTP_HOST} ^(www\.)?xn----dtbhcl5bjjfg\.xn--p1ai$ [NC]
+  RewriteRule ^ https://tokograd.ru%{REQUEST_URI} [R=301,L]
+
   # Всегда https
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !https

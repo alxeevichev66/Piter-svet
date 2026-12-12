@@ -20,7 +20,7 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE = "https://xn----dtbhcl5bjjfg.xn--p1ai"   # питер-свет.рф в punycode
+BASE = "https://tokograd.ru"   # основной домен
 EXCLUDE = {"404.html"}
 # Разделы блога: название → адрес-якорь. Новый раздел добавляется сюда.
 SECTIONS = {

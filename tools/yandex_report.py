@@ -11,7 +11,7 @@ from pathlib import Path
 
 TOKEN = os.environ.get("YANDEX_TOKEN", "").strip()
 COUNTER = 114262207
-HOST_PART = "xn----dtbhcl5bjjfg"
+HOST_PART = "tokograd"
 WM = "https://api.webmaster.yandex.net/v4"
 MT = "https://api-metrika.yandex.net"
 
@@ -29,7 +29,7 @@ def main():
         print("ОШИБКА: секрет YANDEX_TOKEN не найден"); return 2
     out, errors = [], []
     today = date.today()
-    out.append(f"# SEO-отчёт питер-свет.рф — {today.isoformat()}\n")
+    out.append(f"# SEO-отчёт tokograd.ru — {today.isoformat()}\n")
 
     # ---------- Вебмастер
     try:

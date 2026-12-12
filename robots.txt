@@ -3,4 +3,4 @@ Disallow: /api/
 Disallow: /tools/
 Allow: /
 
-Sitemap: https://xn----dtbhcl5bjjfg.xn--p1ai/sitemap.xml
+Sitemap: https://tokograd.ru/sitemap.xml

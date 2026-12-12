@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from ig import I, p, h2, h3, facts, cards, step_table, faq, lead_list, callout, compare, bars  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE = "https://xn----dtbhcl5bjjfg.xn--p1ai"
+BASE = "https://tokograd.ru"
 HOME = (ROOT / "index.html").read_text(encoding="utf-8")
 TODAY = "2026-11-16"
 
