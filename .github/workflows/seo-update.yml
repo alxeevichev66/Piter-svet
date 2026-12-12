@@ -1,0 +1,190 @@
+# Название «Токоград», новые title/description/H1, объединение статей и 301. Запуск: Actions → SEO update → Run workflow
+name: SEO update
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Внести изменения
+        run: |
+          pip install -q pillow fonttools brotli
+          cat > /tmp/seo.py <<'PY'
+          import re, json, html, shutil, subprocess
+
+          def read(f): return open(f, encoding='utf-8', newline='').read()
+          def write(f, t): open(f, 'w', encoding='utf-8', newline='').write(t)
+          if 'Токоград' in read('index.html'):
+              raise SystemExit('Уже применено')
+
+          KV, HR, PK, SH, NS = ('/uslugi/zamena-provodki-v-kvartire-spb/', '/uslugi/zamena-provodki-v-hrushchevke-spb/',
+              '/uslugi/elektrika-pod-klyuch-spb/', '/uslugi/sborka-elektroshchita-spb/', '/uslugi/elektrika-v-novostroyke-spb/')
+          MERGE = {'zamena-provodki-v-kvartire': KV, 'zamena-provodki-v-hrushchevke': HR, 'elektrika-v-kvartire-pod-klyuch': PK}
+          def page(u): return u.lstrip('/') + 'index.html'
+          def plain(s): return html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
+          FAQ = r'<details class="ig-faq__item"><summary>(.*?)</summary><div class="ig-faq__a">(.*?)</div></details>'
+          SKIP = ('Коротко', 'Частые вопросы', 'Сколько длится', 'Когда проводку', 'Почему замену', 'Сколько стоит замена', 'Ещё по теме', 'Как идут работы', 'Сроки и кто')
+
+          # 1. Перенос текста из объединяемых статей в услуги
+          for slug, url in MERGE.items():
+              art = read(f'blog/{slug}/index.html')
+              art = art[art.index('<article class="tile article"'):art.index('</article>')]
+              art = art.split('<!-- SERVICE:START')[0]
+              svc = read(page(url))
+              have = {plain(h) for h in re.findall(r'<h2[^>]*>(.*?)</h2>', svc, re.S)}
+              blocks = []
+              for part in re.split(r'(?=<h2[ >])', art)[1:]:
+                  head = plain(re.match(r'<h2[^>]*>(.*?)</h2>', part, re.S)[1])
+                  if head in have or head.startswith(SKIP):
+                      continue
+                  blocks.append('        ' + re.sub(r'<h2[^>]*>', '<h2>', part, count=1).rstrip())
+                  print(url, '+', head)
+              old_q = {plain(q) for q, _ in re.findall(FAQ, svc, re.S)}
+              new = [(q, a) for q, a in re.findall(FAQ, art, re.S) if plain(q) not in old_q]
+              if slug == 'zamena-provodki-v-kvartire':   # дубли другими словами + вопрос о цене с главной
+                  new = [('Сколько стоит замена проводки в квартире?', 'Работы — от 1 500 ₽ за м² площади. Точную смету составляем после выезда: она зависит от количества точек, материала стен и того, нужна ли чистовая установка розеток и выключателей.')]
+              if blocks:
+                  i = svc.index('<h2>Частые вопросы') if '<h2>Частые вопросы' in svc else svc.index('</article>')
+                  svc = svc[:i] + '\n'.join(blocks).lstrip() + '\n        ' + svc[i:]
+              if new and '<div class="ig-faq">' in svc:
+                  items = ''.join(f'\n          <details class="ig-faq__item"><summary>{q}</summary><div class="ig-faq__a">{a}</div></details>' for q, a in new)
+                  svc = svc.replace('<div class="ig-faq">', '<div class="ig-faq">' + items, 1)
+                  def ld(m):
+                      data = json.loads(m[1])
+                      for node in data.get('@graph', [data]):
+                          if node.get('@type') == 'FAQPage':
+                              node['mainEntity'] += [{'@type': 'Question', 'name': plain(q), 'acceptedAnswer': {'@type': 'Answer', 'text': plain(a)}} for q, a in new]
+                      return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + '</script>'
+                  svc = re.sub(r'<script type="application/ld\+json">(.*?)</script>', ld, svc, flags=re.S)
+              write(page(url), svc)
+
+          # 2. Удаление статей, 301 и замена ссылок на них
+          for slug in MERGE:
+              shutil.rmtree(f'blog/{slug}')
+          h = read('.htaccess')
+          rules = '  # Объединённые статьи → услуги\n' + ''.join(f'  RewriteRule ^blog/{s}/?$ https://tokograd.ru{u} [R=301,L]\n' for s, u in MERGE.items()) + '\n'
+          write('.htaccess', h.replace('  # Всегда https', rules + '  # Всегда https', 1))
+
+          files = [f for f in subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0')
+                   if f and not f.startswith(('.github/', 'docs/metrika', 'docs/seo-report'))]
+          for f in files:
+              try: t = read(f)
+              except (UnicodeDecodeError, FileNotFoundError): continue
+              n = t
+              if f != '.htaccess':
+                  for s, u in MERGE.items():
+                      own = f == page(u)
+                      if own:   # услуга не должна ссылаться сама на себя
+                          n = re.sub(r'<a href="/blog/%s/">(.*?)</a>' % s, r'\1', n, flags=re.S)
+                      n = n.replace(f'/blog/{s}/', u)
+              n = re.sub(r'«Сколько стоит замена проводки в квартире в СПб»', '«От чего зависит смета на замену проводки»', n)
+              # 3. Бренд
+              n = re.sub(r'Питер[-‑ ]?Свет', 'Токоград', n)
+              if n != t: write(f, n)
+
+          # 4. build.py берёт названия карточек из H1, а не из title
+          b = read('tools/build.py')
+          b = re.sub(r'def title\(text: str\) -> str:\n.*?\n\n\n', 'def title(text: str) -> str:\n    m = re.search(r"<h1[^>]*>(.*?)</h1>", text, re.S)\n    return html.unescape(re.sub(r"<[^>]+>", "", m.group(1)).strip()) if m else ""\n\n\n', b, count=1, flags=re.S)
+          write('tools/build.py', b)
+
+          # 5. Главная: ссылки на услуги, вопрос о цене переехал на услугу
+          t = read('index.html')
+          t = re.sub(r'\s*<details[^>]*>\s*<summary><h3[^>]*>Сколько стоит замена проводки в квартире\?</h3></summary>.*?</details>', '', t, count=1, flags=re.S)
+          t = t.replace('розетки и выключатели.</p>', f'розетки и выключатели. <a href="{KV}">Замена проводки в квартире</a></p>', 1)
+          t = t.replace('освещение и подключение техники.</p>', f'освещение и подключение техники. <a href="{PK}">Электромонтаж под ключ</a></p>', 1)
+          t = t.replace('<form class="tile calc"', f'<p class="lead-text">Подробно об услугах: <a href="{KV}">замена проводки</a>, <a href="{SH}">сборка щита</a>, <a href="{NS}">электрика в новостройке</a>.</p>\n        <form class="tile calc"', 1)
+          write('index.html', t)
+
+          # 6. Ссылка на услугу в начале статьи
+          LINKS = {'alyuminievaya-provodka-na-mednuyu': (KV, 'замену проводки в квартире'),
+              'zamena-provodki-v-panelnom-dome': (KV, 'замену проводки в панельной квартире'),
+              'zamena-provodki-svoimi-rukami': (KV, 'замену проводки под ключ'),
+              'stoimost-zameny-provodki-spb': (KV, 'замену проводки в квартире под ключ'),
+              'sborka-elektroshchita-v-kvartire': (SH, 'сборку щита под ключ'),
+              'sborka-elektroshchita-dlya-chastnogo-doma': (SH, 'сборку щита для дома'),
+              'chernovaya-elektrika-v-novostroyke': (NS, 'электрику в новостройке'),
+              'elektrika-v-chastnom-dome-pod-klyuch': (PK, 'электромонтаж под ключ')}
+          for slug, (url, anchor) in LINKS.items():
+              f = f'blog/{slug}/index.html'
+              t = read(f)
+              i = t.index('<article class="tile article"')
+              head, body = t[:i], t[i:]
+              m = re.search(r'<p>(?:(?!</p>).)*</p>', body, re.S)
+              body = body[:m.end()] + f'\n        <p>Нужна работа, а не инструкция? Можно заказать <a href="{url}">{anchor}</a>.</p>' + body[m.end():]
+              write(f, head + body)
+
+          # 7. Title, description, H1
+          TABLE = '''/|Электрик в СПб — электромонтаж в квартире и доме|Электрик на квартиру, дом или офис в СПб и Ленобласти. Приезжает своя бригада 3–4 мастера, на монтаж гарантия от 3 лет. Звоните.|Электрик в СПб<br><em>и Ленобласти</em>
+          /uslugi/|Услуги электрика для квартиры и дома — СПб|Проводка в квартире и хрущевке, электрика под ключ и в новостройке, сборка щита. 3–4 мастера, гарантия от 3 лет.|Услуги электрика в СПб
+          /uslugi/zamena-provodki-v-kvartire-spb/|Замена проводки в квартире под ключ — СПб|Меняем проводку в квартире: 1-комнатная за 5–9 дней, 2-комнатная за 7–12. Медь, новый щит, гарантия от 3 лет.|Замена проводки в квартире в СПб
+          /uslugi/zamena-provodki-v-hrushchevke-spb/|Замена проводки в хрущевке — СПб|Меняем алюминий на медь в хрущевке: УЗО, новый щит, без горизонтальных штроб в панели. Гарантия от 3 лет.|Замена проводки в хрущевке в СПб
+          /uslugi/elektrika-pod-klyuch-spb/|Электрика под ключ при ремонте — СПб|Проект, щит, кабель, розетки и проверка делает одна бригада. Квартира за 5–14 дней, гарантия от 3 лет.|Электрика под ключ в СПб
+          /uslugi/elektrika-v-novostroyke-spb/|Электрика в новостройке с нуля — СПб|Разводим под вашу мебель и технику, собираем щит, проверяем линии до отделки. 3–4 мастера, гарантия от 3 лет.|Электрика в новостройке в СПб
+          /uslugi/sborka-elektroshchita-spb/|Сборка электрощита под ключ — СПб|Щит на 220 или 380 В для квартиры и дома: УЗО, подписанные автоматы, схема на руки. Гарантия от 3 лет.|Сборка электрощита в СПб
+          /kalkulyator/|Калькулятор электромонтажа за 1 минуту — СПб|Выберите объект и площадь, за 1 минуту увидите ориентир по цене. Точную смету составим после выезда мастера.|Калькулятор стоимости электромонтажа
+          /raboty/|Наши работы по электрике с фото — СПб|Площадь, сроки и фото с объекта: квартира 43 м² у «Проспекта Ветеранов», черновая электрика за 4 дня.|Наши работы: электрика в квартирах СПб
+          /raboty/2k-prospekt-veteranov/|Электрика в двушке 43 м², пр. Ветеранов, СПб|Черновая электрика за 4 дня: 3 мастера, щит на 9 линий, 2 дифавтомата, подписанные коробки. Фото с объекта.|Черновая электрика в двушке 43 м² у «Проспекта Ветеранов»
+          /blog/|Статьи электрика о проводке и щитах — СПб|Проводка, щиты и приёмка работ простым языком: что проверить самому и когда звать мастера. Читайте до ремонта.|Статьи электрика
+          /blog/stoimost-zameny-provodki-spb/|От чего зависит смета на замену проводки, СПб|Разбираем 5 факторов цены, что входит в полную замену и как не заплатить дважды. До вызова мастера.|От чего зависит смета на замену проводки
+          /blog/zamena-provodki-svoimi-rukami/|Проводка своими руками: что можно, СПб|Что разрешено делать в своей квартире по правилам, где 3 главных риска и когда лучше позвать электрика.|Замена проводки своими руками: можно ли
+          /blog/alyuminievaya-provodka-na-mednuyu/|Алюминиевая проводка: менять ли на медь, СПб|Чем опасен старый алюминий, как соединять его с медью и когда менять всю проводку. Читать 3 минуты.|Алюминиевая проводка: чинить или менять на медь
+          /blog/zamena-provodki-v-panelnom-dome/|Проводка в панельном доме, 137 серия — СПб|Где можно штробить в 137 серии, как вести трассы в бетоне и какие линии нужны. Работа занимает 5–14 дней.|Проводка в панельном доме: где можно штробить
+          /blog/chernovaya-elektrika-v-novostroyke/|Черновая электрика: как принять работу, СПб|Что входит в черновой этап, как расставить розетки под мебель и что проверить до штукатурки. 9 минут.|Черновая электрика: что входит и как принять
+          /blog/elektrika-v-chastnom-dome-pod-klyuch/|Электрика в частном доме под ключ — СПб|Ввод 220 или 380 В, деревянный и каркасный дом, котёл, насос и улица. Порядок работ по этапам, СПб и область.|Электрика в частном доме под ключ
+          /blog/sborka-elektroshchita-v-kvartire/|Щит в квартире: сколько автоматов и УЗО, СПб|Что стоит внутри щита, сколько автоматов и УЗО нужно квартире и зачем реле напряжения. Читать 3 минуты.|Что должно быть в квартирном щите
+          /blog/sborka-elektroshchita-dlya-chastnogo-doma/|Щит для частного дома: 220 или 380 В — СПб|Как выбрать 220 или 380 В, где нужны заземление и УЗИП, линии на баню и гараж. С чек-листом приёмки.|Щит для частного дома: 220 или 380 В
+          /privacy/|Политика обработки персональных данных, СПб|Как «Токоград» обрабатывает данные из формы заявки: храним не дольше 3 лет, отвечаем на запросы за 10 рабочих дней.|Политика обработки персональных данных'''
+          for row in TABLE.split('\n'):
+              url, title, desc, h1 = row.split('|')
+              title += ' | Токоград'
+              f = page(url)
+              t = read(f)
+              q = lambda s: html.escape(s, quote=True)
+              t = re.sub(r'<title>.*?</title>', lambda m: f'<title>{q(title)}</title>', t, count=1, flags=re.S)
+              for attr, val in (('name="description"', desc), ('property="og:title"', title), ('property="og:description"', desc)):
+                  t = re.sub(r'(<meta %s content=")[^"]*(")' % attr, lambda m: m[1] + q(val) + m[2], t, count=1)
+              t, n = re.subn(r'(<h1[^>]*>).*?(</h1>)', lambda m: m[1] + h1 + m[2], t, count=1, flags=re.S)
+              assert n == 1, f
+              t = re.sub(r'("headline": ?)"[^"]*"', lambda m: m[1] + json.dumps(plain(h1), ensure_ascii=False), t, count=1)
+              write(f, t)
+
+          # 8. Картинка для соцсетей с новым названием
+          from PIL import Image, ImageDraw, ImageFont
+          from fontTools.ttLib import TTFont
+          font = TTFont('assets/fonts/manrope-cyrillic-700-normal.woff2'); font.flavor = None; font.save('/tmp/m.ttf')
+          im = Image.open('assets/img/og.jpg').convert('RGB')
+          logo = im.crop((455, 154, 527, 230))
+          px = im.load()
+          for y in range(150, 237):
+              l, r = px[418, y], px[782, y]
+              for x in range(419, 782):
+                  k = (x - 418) / 364
+                  px[x, y] = tuple(round(l[c] * (1 - k) + r[c] * k) for c in range(3))
+          d = ImageDraw.Draw(im); ft = ImageFont.truetype('/tmp/m.ttf', 34)
+          w = d.textlength('Токоград', font=ft); x = int((1200 - (72 + 16 + w)) / 2)
+          im.paste(logo, (x, 154))
+          d.text((x + 88, 192), 'Токоград', font=ft, fill=(236, 238, 238), anchor='lm')
+          im.save('assets/img/og.jpg', quality=90)
+          print('Готово')
+          PY
+          python3 /tmp/seo.py
+          python3 tools/build.py
+
+      - name: Сохранить и запустить деплой
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "seo-bot"
+          git config user.email "seo-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Токоград: новые title, объединение статей, 301"
+          git push
+          gh workflow run deploy.yml --ref main
