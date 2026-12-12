@@ -1,0 +1,77 @@
+# Новый счётчик Яндекс.Метрики и Google Tag Manager. Запуск: Actions → Add counters → Run workflow
+name: Add counters
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Вставить счётчики
+        run: |
+          cat > /tmp/add.py <<'PY'
+          import re, subprocess
+          OLD, NEW, GTM = '114262207', '115047857', 'GTM-P4DXG5FX'
+          HEAD = """<!-- Yandex.Metrika counter -->
+          <script type="text/javascript">
+          (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
+          for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+          k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=NEW', 'ym');
+          ym(NEW, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+          </script>
+          <!-- /Yandex.Metrika counter -->
+          <!-- Google Tag Manager -->
+          <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+          var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;
+          j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+          })(window,document,'script','dataLayer','GTMID');</script>
+          <!-- End Google Tag Manager -->
+          """.replace('NEW', NEW).replace('GTMID', GTM)
+          BODY = """
+          <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTMID" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+          <noscript><div><img src="https://mc.yandex.ru/watch/NEW" style="position:absolute; left:-9999px;" alt=""></div></noscript>""".replace('NEW', NEW).replace('GTMID', GTM)
+
+          def read(f): return open(f, encoding='utf-8', newline='').read()
+          def write(f, t): open(f, 'w', encoding='utf-8', newline='').write(t)
+
+          count = 0
+          for f in subprocess.check_output(['git', 'ls-files', '-z', '*.html']).decode().split('\0'):
+              if not f:
+                  continue
+              t = read(f)
+              if GTM in t or '</head>' not in t:
+                  continue
+              t = re.sub(r'<noscript><div><img src="https://mc\.yandex\.ru/watch/' + OLD + r'"[^>]*></div></noscript>\r?\n?', '', t)
+              t = t.replace('</head>', HEAD + '</head>', 1)
+              t = re.sub(r'<body[^>]*>', lambda m: m[0] + BODY, t, count=1)
+              write(f, t)
+              count += 1
+          print('Страниц:', count)
+
+          # main.js: счётчик теперь загружается из HTML, здесь остаются только цели
+          js = read('assets/js/main.js')
+          js = re.sub(r"  if \(CONFIG\.metrikaId\) \{\r?\n    \(function.*?(?=  document\.addEventListener\('click')", '', js, count=1, flags=re.S)
+          write('assets/js/main.js', js.replace(OLD, NEW))
+          for f in ('tools/metrika_dump.py', 'tools/yandex_report.py'):
+              write(f, read(f).replace(OLD, NEW))
+          PY
+          python3 /tmp/add.py
+          python3 tools/build.py
+
+      - name: Сохранить и запустить деплой
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "counter-bot"
+          git config user.email "counter-bot@users.noreply.github.com"
+          git add -u
+          git diff --cached --quiet || git commit -m "Новые счётчики Метрики и Google Tag Manager"
+          git push
+          gh workflow run deploy.yml --ref main
