@@ -328,7 +328,7 @@ def build_sitemap(posts):
             continue
         url_path = "/" if rel.parent == Path(".") else "/" + rel.parent.as_posix() + "/"
         lastmod = meta(text, "article:modified") or meta(text, "article:published") or today
-        prio = "1.0" if url_path == "/" else ("0.9" if url_path.startswith(("/uslugi/", "/kalkulyator/", "/price/")) else ("0.8" if url_path.startswith("/blog/") else "0.3"))
+        prio = "1.0" if url_path == "/" else ("0.9" if url_path.startswith(("/uslugi/", "/kalkulyator/", "/price/", "/raboty/")) else ("0.8" if url_path.startswith("/blog/") else "0.3"))
         pages.append((url_path, lastmod, prio))
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
