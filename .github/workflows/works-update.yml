@@ -1,0 +1,118 @@
+# Гарантия «до 3 лет», вопросы выше статей, 4 страницы работ. Запуск: Actions → Works update → Run workflow
+name: Works update
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  works:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Внести изменения
+        run: |
+          cat > /tmp/apply.py <<'PY'
+          import re, json, html, pathlib, subprocess
+          def read(f): return open(f, encoding='utf-8', newline='').read()
+          def write(f, t): open(f, 'w', encoding='utf-8', newline='').write(t)
+          if pathlib.Path('raboty/kvartira-zamena-provodki').exists(): raise SystemExit('Уже применено')
+
+          # 1. Гарантия: «от 3 лет» → «до 3 лет»
+          n = 0
+          for f in subprocess.check_output(['git', 'ls-files', '*.html', 'tools/pages.py']).decode().split():
+              t, k = re.subn(r'\b([Оо])т((?: |\u00a0|&nbsp;)3(?: |\u00a0|&nbsp;)лет)', lambda m: ('До' if m[1] == 'О' else 'до') + m[2], read(f))
+              if k: write(f, t); n += k
+          print('Гарантия заменена:', n)
+
+          # 2. Главная: вопросы выше статей
+          h = read('index.html')
+          art = re.search(r'(?s)[ \t]*<section class="section" id="articles">.*?</section>\n', h)
+          faq = re.search(r'(?s)[ \t]*<section class="section" id="faq">.*?</section>\n', h)
+          assert art and faq and art.start() < faq.start()
+          h = h[:art.start()] + faq[0] + h[art.end():faq.start()] + art[0] + h[faq.end():]
+
+          # 3. Страницы объектов
+          CASES = [
+           ('kvartira-zamena-provodki', 'Квартира: полная замена проводки', 'Полная замена проводки в квартире: трассы по потолку, распредкоробки и новая разводка до чистовой отделки. Фото с объекта.'),
+           ('kommercheskiy-obekt-shchity', 'Коммерческий объект: щиты, лотки и силовые линии', 'Электрощиты, кабельные лотки и силовые линии на коммерческом объекте: сборка, ввод кабелей и маркировка групп. Фото.'),
+           ('zavedenie-pod-klyuch', 'Заведение под ключ: от черновой электрики до открытия', 'Электрика в заведении под ключ: черновой монтаж, выводы под свет и розетки, готовый зал и барная зона. Фото с объекта.'),
+           ('magazin-elektroniki-osveshchenie', 'Магазин электроники: освещение торгового зала', 'Освещение торгового зала магазина электроники: линейные и трековые светильники, подсветка вывесок и островов. Фото.')]
+          base = read('raboty/2k-prospekt-veteranov/index.html')
+          cta = re.search(r'(?s)<aside class="tile article-cta".*?</aside>', base)[0]
+          cards = ''
+          for slug, name, desc in CASES:
+              i = h.index(f'<h3 class="works__title">{name}</h3>')
+              gallery = re.search(r'(?s)<div class="carousel">.*?</ul>\s*</div>', h[i:])
+              if not gallery: gallery = re.search(r'(?s)<div class="carousel">.*?</ul>', h[i:])
+              items = re.findall(r'(?s)<li><button type="button" class="work-photo".*?</li>', gallery[0])
+              assert items, slug
+              url = f'https://tokograd.ru/raboty/{slug}/'
+              title = f'{name.split(":")[0]}: фото работ по электрике — СПб | Токоград'
+              if slug == 'kvartira-zamena-provodki': title = 'Замена проводки в квартире: фото с объекта — СПб | Токоград'
+              t = base
+              t = re.sub(r'<title>.*?</title>', lambda m: f'<title>{title}</title>', t, count=1)
+              for a, v in (('name="description"', desc), ('property="og:title"', title), ('property="og:description"', desc), ('property="og:url"', url), ('name="article:modified"', '2026-12-13')):
+                  t = re.sub(r'(<meta %s content=")[^"]*(")' % a, lambda m: m[1] + v + m[2], t, count=1)
+              t = re.sub(r'(<link rel="canonical" href=")[^"]*', lambda m: m[1] + url, t, count=1)
+              ld = {'@context': 'https://schema.org', '@graph': [
+                  {'@type': 'Article', 'headline': name, 'image': ['https://tokograd.ru' + p for p in re.findall(r'data-full="([^"]+)"', ''.join(items))],
+                   'publisher': {'@type': 'Electrician', 'name': 'Токоград', 'telephone': '+7-960-160-44-25', 'url': 'https://tokograd.ru/'}},
+                  {'@type': 'BreadcrumbList', 'itemListElement': [
+                      {'@type': 'ListItem', 'position': 1, 'name': 'Главная', 'item': 'https://tokograd.ru/'},
+                      {'@type': 'ListItem', 'position': 2, 'name': 'Примеры работ', 'item': 'https://tokograd.ru/raboty/'},
+                      {'@type': 'ListItem', 'position': 3, 'name': name}]}]}
+              t = re.sub(r'(?s)<script type="application/ld\+json">.*?</script>', lambda m: '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>', t, count=1)
+              t = re.sub(r'(?s)(<(nav|div)[^>]*class="crumbs"[^>]*>).*?(</\2>)', lambda m: m[1] + f'<a href="/">Главная</a><span>/</span><a href="/raboty/">Примеры работ</a><span>/</span><span>{name.split(":")[0]}</span>' + m[3], t, count=1)
+              lis = '\n          '.join(items)
+              main = f'''<main>
+                <article class="tile article" data-tile>
+                  <span class="article__section">Пример работы</span>
+                  <h1>{name}</h1>
+                  <p>{desc.replace(" Фото с объекта.", "").replace(" Фото.", "")}</p>
+                </article>
+
+                <section class="section"><div class="tile works" data-tile>
+                  <h2 class="works__title">Фото с объекта</h2>
+                  <div class="carousel"><ul class="works__grid" tabindex="0">
+                    {lis}
+                    </ul></div>
+                </div></section>
+
+                {cta}
+              </main>'''
+              t = re.sub(r'(?s)<main>.*</main>', lambda m: main, t, count=1)
+              pathlib.Path(f'raboty/{slug}').mkdir()
+              write(f'raboty/{slug}/index.html', t)
+              img = re.search(r'<img src="([^"]+)"', items[0])[1]
+              cards += (f'\n          <a class="tile post-card" data-tile href="/raboty/{slug}/"><img src="{img}" alt="{name}" width="560" height="560" loading="lazy" style="width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:14px">'
+                        f'<h2 class="post-card__title">{name}</h2><p class="post-card__text">{desc}</p><span class="post-card__more">Смотреть объект →</span></a>')
+              h = h.replace(f'<h3 class="works__title">{name}</h3>', f'<h3 class="works__title"><a href="/raboty/{slug}/">{name}</a></h3>', 1)
+          write('index.html', h)
+
+          r = read('raboty/index.html')
+          r, k = re.subn(r'(?s)(<div class="posts">.*?</a>)', lambda m: m[1] + cards, r, count=1); assert k == 1
+          r = r.replace('электрика в квартирах СПб</h1>', 'электрика в СПб</h1>')
+          r = r.replace('площадь, сроки, что сделали, фото с объекта.', 'квартиры и коммерческие помещения, что сделали, фото с объекта.')
+          write('raboty/index.html', r)
+          b = read('tools/build.py')
+          assert '"/kalkulyator/", "/price/"' in b
+          write('tools/build.py', b.replace('"/kalkulyator/", "/price/"', '"/kalkulyator/", "/price/", "/raboty/"'))
+          PY
+          python3 /tmp/apply.py
+          python3 tools/build.py
+
+      - name: Сохранить и запустить деплой
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "works-bot"
+          git config user.email "works-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Гарантия до 3 лет, порядок блоков, страницы работ"
+          git push
+          gh workflow run deploy.yml --ref main
