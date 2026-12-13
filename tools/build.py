@@ -222,8 +222,8 @@ def build_toc_and_checks(posts):
 
 # ---------------------------------------------------------------- общее для всех страниц
 NAV_HTML = ('<nav class="nav" aria-label="Разделы"><a href="/uslugi/">Услуги</a><a href="/raboty/">Работы</a>'
-            '<a href="/kalkulyator/">Калькулятор</a><a href="/blog/">Статьи</a><a href="/#contact">Контакты</a></nav>')
-FOOT_HTML = ('<nav aria-label="Нижнее меню"><a href="/uslugi/">Услуги</a><a href="/kalkulyator/">Цены</a><a href="/blog/">Статьи</a>'
+            '<a href="/price/">Цены</a><a href="/kalkulyator/">Калькулятор</a><a href="/blog/">Статьи</a><a href="/#contact">Контакты</a></nav>')
+FOOT_HTML = ('<nav aria-label="Нижнее меню"><a href="/uslugi/">Услуги</a><a href="/price/">Цены</a><a href="/blog/">Статьи</a>'
              '<a href="/privacy/">Конфиденциальность</a><a href="tel:+79601604425">+7 960 160-44-25</a></nav>')
 LOGO_OLD = '<img class="logo__img" src="/assets/img/logo-96.webp" alt=""'
 LOGO_NEW = '<img class="logo__img" src="/assets/img/logo-96.webp" alt="Токоград"'
@@ -250,7 +250,7 @@ AUTHOR = {"name": "Алексей Лебедев", "job": "Мастер-элек
 SERVICE_LINKS = [  # (условие, адрес, название) — первая подходящая строка
     (lambda p: "hrushch" in p["slug"], "/uslugi/zamena-provodki-v-hrushchevke-spb/", "Замена проводки в хрущевке в СПб"),
     (lambda p: "novostro" in p["slug"], "/uslugi/elektrika-v-novostroyke-spb/", "Электрика в новостройке в СПб"),
-    (lambda p: "shchit" in p["slug"] or p["section"] == "Щиты и автоматы", "/uslugi/sborka-elektroshchita-spb/", "Сборка электрощита в СПб"),
+    (lambda p: "shchit" in p["slug"] or p["section"] == "Щиты и автоматы", "/uslugi/elektrika-pod-klyuch-spb/", "Сборка электрощита в СПб"),
     (lambda p: p["section"] in ("Электрика под ключ", "Розетки и выключатели", "Штробление"),
      "/uslugi/elektrika-pod-klyuch-spb/", "Электрика под ключ в СПб"),
     (lambda p: True, "/uslugi/zamena-provodki-v-kvartire-spb/", "Замена проводки в квартире в СПб"),
@@ -328,7 +328,7 @@ def build_sitemap(posts):
             continue
         url_path = "/" if rel.parent == Path(".") else "/" + rel.parent.as_posix() + "/"
         lastmod = meta(text, "article:modified") or meta(text, "article:published") or today
-        prio = "1.0" if url_path == "/" else ("0.9" if url_path.startswith(("/uslugi/", "/kalkulyator/")) else ("0.8" if url_path.startswith("/blog/") else "0.3"))
+        prio = "1.0" if url_path == "/" else ("0.9" if url_path.startswith(("/uslugi/", "/kalkulyator/", "/price/")) else ("0.8" if url_path.startswith("/blog/") else "0.3"))
         pages.append((url_path, lastmod, prio))
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

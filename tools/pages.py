@@ -98,7 +98,9 @@ def page(path, title, desc, h1, crumbs, main_html, graph):
 <meta property="og:image" content="{BASE}/assets/img/og.jpg?v=2">
 <link rel="icon" href="/assets/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/img/logo-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="120x120" href="/assets/img/favicon-120.png">
+<link rel="icon" type="image/png" sizes="180x180" href="/assets/img/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/style.css">
 <script type="application/ld+json">
 {ld}
