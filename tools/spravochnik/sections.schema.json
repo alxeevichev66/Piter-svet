@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Структура нормативного справочника",
+  "type": "object",
+  "required": [
+    "version",
+    "checked_at",
+    "description",
+    "sections"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "checked_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "description": {
+      "type": "string"
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 11,
+      "maxItems": 11,
+      "items": {
+        "type": "object",
+        "required": [
+          "number",
+          "title",
+          "slug",
+          "items"
+        ],
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "number",
+                "title",
+                "slug"
+              ],
+              "properties": {
+                "number": {
+                  "type": "string",
+                  "pattern": "^(?:[1-9]|1[01])\\.[1-9][0-9]?$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
