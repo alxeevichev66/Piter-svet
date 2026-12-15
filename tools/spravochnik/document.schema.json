@@ -112,6 +112,11 @@
       "items": {
         "type": "string"
       }
+    },
+    "reference_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Справочная ссылка на консолидированный текст или вторичный источник; не заменяет официальный первоисточник."
     }
   },
   "additionalProperties": false
