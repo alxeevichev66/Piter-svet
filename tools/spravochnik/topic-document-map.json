@@ -886,6 +886,58 @@
         "sp-256-12-6-feeder-conductor-selection",
         "sp-256-12-3-panel-assembly"
       ]
+    },
+    {
+      "topic": "1.5",
+      "title": "Существующая алюминиевая и медная проводка",
+      "document_ids": [
+        "gost-r-50571-5-52-2011",
+        "pue-chapter-2-1",
+        "gost-r-50571-16-2019"
+      ],
+      "status": "пункты предварительно сопоставлены; правовая проверка продолжается",
+      "requirement_ids": [
+        "gost-50571-5-52-526-1-continuity-strength-protection",
+        "gost-50571-5-52-526-2-connector-selection",
+        "gost-50571-5-52-526-3-accessibility-exceptions"
+      ]
+    },
+    {
+      "topic": "1.6",
+      "title": "Частичная и полная реконструкция электросети",
+      "document_ids": [
+        "government-decree-491",
+        "government-decree-861",
+        "sp-256-2016",
+        "gost-r-50571-16-2019"
+      ],
+      "status": "пункты предварительно сопоставлены; правовая проверка продолжается",
+      "requirement_ids": [
+        "government-decree-491-rule-7-common-electrical-system",
+        "government-decree-861-rule-2-1-mkd-capacity",
+        "sp-256-15-11-existing-building-replacement",
+        "gost-50571-16-6411-inspection"
+      ]
+    },
+    {
+      "topic": "1.7",
+      "title": "Подключение новой проводки к существующей сети",
+      "document_ids": [
+        "gost-r-50571-5-52-2011",
+        "pue-chapter-2-1",
+        "pue-chapter-1-7",
+        "gost-r-50571-5-54-2024",
+        "gost-r-50571-4-41-2022",
+        "gost-r-50571-16-2019"
+      ],
+      "status": "пункты предварительно сопоставлены; правовая проверка продолжается",
+      "requirement_ids": [
+        "gost-50571-5-52-526-1-continuity-strength-protection",
+        "gost-50571-5-52-526-2-connector-selection",
+        "gost-50571-5-52-526-3-accessibility-exceptions",
+        "gost-50571-4-41-411-4-5-tnc-rcd",
+        "gost-50571-16-6411-inspection"
+      ]
     }
   ]
 }
