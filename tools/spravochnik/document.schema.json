@@ -76,8 +76,12 @@
             "type": "string"
           },
           "effective_from": {
-            "type": "string",
-            "format": "date"
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Дата введения изменения; null, если официальная карточка её не устанавливает."
           },
           "order": {
             "type": [
