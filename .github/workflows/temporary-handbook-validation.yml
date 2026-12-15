@@ -1,0 +1,58 @@
+name: Temporary handbook validation
+
+on:
+  push:
+    branches:
+      - feature/normative-handbook
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/normative-handbook
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Run handbook structural validator
+        run: python tools/spravochnik/validate.py
+
+      - name: Test site build in an isolated copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          before="$(mktemp -d)"
+          after="$(mktemp -d)"
+          git archive HEAD | tar -x -C "$before"
+          cp -a "$before/." "$after/"
+          (cd "$after" && python tools/build.py)
+          python - "$before" "$after" <<'PY'
+          from pathlib import Path
+          import hashlib
+          import sys
+
+          before, after = map(Path, sys.argv[1:3])
+          def files(root):
+              return {p.relative_to(root).as_posix(): p for p in root.rglob("*") if p.is_file()}
+          left, right = files(before), files(after)
+          changed = []
+          for name in sorted(set(left) | set(right)):
+              if name not in left or name not in right:
+                  changed.append(name)
+                  continue
+              if hashlib.sha256(left[name].read_bytes()).digest() != hashlib.sha256(right[name].read_bytes()).digest():
+                  changed.append(name)
+          outside = [p for p in changed if not p.startswith(("spravochnik/", "tools/spravochnik/"))]
+          print(f"BUILD_DIFF_TOTAL={len(changed)}")
+          print(f"BUILD_DIFF_OUTSIDE_HANDBOOK={len(outside)}")
+          for path in changed:
+              print("BUILD_DIFF:", path)
+          PY
