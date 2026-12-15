@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tokograd.ru/spravochnik/schemas/document.schema.json",
+  "title": "Нормативный документ",
+  "type": "object",
+  "required": [
+    "id",
+    "designation",
+    "title",
+    "kind",
+    "status",
+    "edition",
+    "scope",
+    "official_url",
+    "checked_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "designation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "federal_law",
+        "government_decree",
+        "technical_regulation",
+        "sp",
+        "gost",
+        "pue",
+        "regional_law",
+        "other"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "действует",
+        "действует с изменениями",
+        "заменён",
+        "отменён",
+        "утратил силу",
+        "проект",
+        "требует проверки"
+      ]
+    },
+    "edition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "effective_from": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "effective_from"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "effective_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "order": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "official_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "checked_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "related_documents": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}
