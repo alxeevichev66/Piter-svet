@@ -42,3 +42,5 @@
 .ref-pagination a{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);font-size:13px}
 .ref-empty{display:none;padding:20px;color:var(--muted)}
 @media(max-width:700px){.ref-grid,.ref-topic-list{grid-template-columns:1fr}.ref-section__head h2{font-size:20px}.ref-card{padding:18px}.ref-article h2{font-size:19px}.ref-pagination{flex-direction:column}}
+
+.ref-section__head .ref-meta{margin:0}.footer__inner{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;width:100%}
