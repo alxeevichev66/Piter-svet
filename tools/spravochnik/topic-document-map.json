@@ -747,8 +747,7 @@
       "topic": "10.10",
       "title": "Документы и передача заказчику",
       "document_ids": [
-        "gost-r-50571-16-2019",
-        "pue-chapter-1-8"
+        "gost-r-50571-16-2019"
       ],
       "requirement_ids": [
         "gost-50571-16-644-report"
