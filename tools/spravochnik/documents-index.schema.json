@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Реестр нормативных документов",
+  "type": "object",
+  "required": [
+    "checked_at",
+    "documents"
+  ],
+  "properties": {
+    "checked_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "$ref": "document.schema.json"
+      }
+    }
+  },
+  "additionalProperties": false
+}
