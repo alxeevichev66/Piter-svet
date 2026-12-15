@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Реестр проверенных нормативных требований",
+  "type": "object",
+  "required": [
+    "version",
+    "checked_at",
+    "note",
+    "requirements"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "checked_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "note": {
+      "type": "string"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "$ref": "requirements.schema.json"
+      }
+    }
+  },
+  "additionalProperties": false
+}
