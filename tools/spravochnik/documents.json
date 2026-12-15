@@ -211,7 +211,8 @@
       "checked_at": "2026-12-15",
       "notes": [
         "Карточка Росстандарта описывает применение при завершении монтажа новой установки и после дополнений или изменений существующей установки."
-      ]
+      ],
+      "reference_url": "https://meganorm.ru/mega_doc/norm/gost-r_gosudarstvennyj-standart/2/gost_r_50571_16-2019_mek_60364-6_2016_natsionalnyy_standart.html"
     },
     {
       "id": "gost-r-53310-2009",
