@@ -893,13 +893,15 @@
       "document_ids": [
         "gost-r-50571-5-52-2011",
         "pue-chapter-2-1",
-        "gost-r-50571-16-2019"
+        "gost-r-50571-16-2019",
+        "gost-r-50571-5-54-2024"
       ],
       "status": "пункты предварительно сопоставлены; правовая проверка продолжается",
       "requirement_ids": [
         "gost-50571-5-52-526-1-continuity-strength-protection",
         "gost-50571-5-52-526-2-connector-selection",
-        "gost-50571-5-52-526-3-accessibility-exceptions"
+        "gost-50571-5-52-526-3-accessibility-exceptions",
+        "gost-50571-5-54-543-3-1-no-solder-pe"
       ]
     },
     {
@@ -936,7 +938,8 @@
         "gost-50571-5-52-526-2-connector-selection",
         "gost-50571-5-52-526-3-accessibility-exceptions",
         "gost-50571-4-41-411-4-5-tnc-rcd",
-        "gost-50571-16-6411-inspection"
+        "gost-50571-16-6411-inspection",
+        "gost-50571-5-54-543-3-1-no-solder-pe"
       ]
     }
   ]
