@@ -55,4 +55,22 @@ jobs:
           print(f"BUILD_DIFF_OUTSIDE_HANDBOOK={len(outside)}")
           for path in changed:
               print("BUILD_DIFF:", path)
+
+          import re
+          old_sitemap = (before / "sitemap.xml").read_text(encoding="utf-8") if (before / "sitemap.xml").exists() else ""
+          new_sitemap = (after / "sitemap.xml").read_text(encoding="utf-8")
+          old_urls = set(re.findall(r"<loc>(.*?)</loc>", old_sitemap))
+          new_urls = set(re.findall(r"<loc>(.*?)</loc>", new_sitemap))
+          added = sorted(new_urls - old_urls)
+          removed = sorted(old_urls - new_urls)
+          print(f"SITEMAP_OLD_URLS={len(old_urls)}")
+          print(f"SITEMAP_NEW_URLS={len(new_urls)}")
+          print(f"SITEMAP_ADDED={len(added)}")
+          print(f"SITEMAP_REMOVED={len(removed)}")
+          for url in added:
+              print("SITEMAP_ADD:", url)
+          for url in removed:
+              print("SITEMAP_REMOVE:", url)
+          if removed:
+              raise SystemExit("Existing sitemap URLs were removed by the build.")
           PY
