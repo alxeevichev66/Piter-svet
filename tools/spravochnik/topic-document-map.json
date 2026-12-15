@@ -866,7 +866,10 @@
         "pue-chapter-7-1"
       ],
       "status": "предварительная привязка; правовая проверка редакций и применимости продолжается",
-      "requirement_ids": []
+      "requirement_ids": [
+        "government-decree-491-rule-7-common-electrical-system",
+        "government-decree-861-rule-2-1-mkd-capacity"
+      ]
     },
     {
       "topic": "1.2",
@@ -878,7 +881,9 @@
       ],
       "status": "предварительная привязка; правовая проверка редакций и применимости продолжается",
       "requirement_ids": [
-        "sp-256-12-5-apartment-input-power"
+        "sp-256-12-5-apartment-input-power",
+        "sp-256-12-6-feeder-conductor-selection",
+        "sp-256-12-3-panel-assembly"
       ]
     }
   ]
