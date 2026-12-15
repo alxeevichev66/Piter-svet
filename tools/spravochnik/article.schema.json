@@ -88,6 +88,14 @@
       "items": {
         "type": "string"
       }
+    },
+    "section_title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "additionalProperties": false
