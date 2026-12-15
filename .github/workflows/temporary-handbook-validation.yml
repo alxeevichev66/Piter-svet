@@ -1,0 +1,24 @@
+name: Temporary handbook validation
+
+on:
+  push:
+    branches:
+      - feature/normative-handbook
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/normative-handbook
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Run handbook structural validator
+        run: python tools/spravochnik/validate.py
