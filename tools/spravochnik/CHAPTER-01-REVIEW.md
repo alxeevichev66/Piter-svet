@@ -27,15 +27,15 @@
 
 ## Источники
 
-1. ПП РФ №491: https://base.garant.ru/12148944/
-2. ПП РФ №861: https://base.garant.ru/187740/
+1. ПП РФ №491: https://www.consultant.ru/document/cons_doc_LAW_62293/
+2. ПП РФ №861: https://www.consultant.ru/document/cons_doc_LAW_51030/
 3. СП 256.1325800.2016, карточка Росстандарта: https://protect.gost.ru/sp/details/27f20b47-7456-496e-9e1d-8011ddb4a956
 4. СП 256, текст с изменением №9: https://samelectric.ru/wp-content/uploads/downloads/2026/12/SP_256_Izm9_Elektroustanovki_zhilykh_i_obschestvennykh_zdaniy.pdf
 5. ПУЭ, 7-е издание, глава 1.7: https://abespb.ru/for-clients/pue/razdel-1/
-6. ПУЭ, 7-е издание, глава 7.1: https://base.garant.ru/3922923/c4239ec4f10c97752d47cabdd4382f37/
+6. ПУЭ, 7-е издание, глава 7.1: https://www.consultant.ru/document/cons_doc_LAW_91546/
 7. ПУЭ, 6-е издание, глава 2.1: https://meganorm.ru/mega_doc/dop_norm_update_26042025/vsn_25-09_68-85_vedomstvennye_stroitelnye_normy_pravila/0/pravila_ustroystva_elektroustanovok_pue_shestoe_izdanie_utv.html
 8. ГОСТ Р 50571.4.41-2022: https://protect.gost.ru/gost/details/ce4bedcf-0ab7-43a7-9f3e-cab5a14e6580
-9. ГОСТ Р 50571.5.52-2011: https://base.garant.ru/70413614/
+9. ГОСТ Р 50571.5.52-2011: https://e-ecolog.ru/docs/ir7E8zpmCDOpvKMD3ZfVN
 10. ГОСТ Р 50571.5.54-2024: https://protect.gost.ru/gost/details/45fc74f0-6fce-4163-8982-f2a89c8d1792
 11. ГОСТ Р 50571.16-2019: https://protect.gost.ru/gost/details/92a6e7ce-18d4-4a2c-9e69-fdf1a34dc98e
 12. Письмо Минстроя от 16.10.2026 №24181-ОГ/04 (не нормативный акт): https://www.consultant.ru/document/cons_doc_LAW_547211/
