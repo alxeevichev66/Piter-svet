@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Реестр тематических карточек",
+  "type": "object",
+  "required": [
+    "version",
+    "checked_at",
+    "status_note",
+    "articles"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "checked_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "status_note": {
+      "type": "string"
+    },
+    "articles": {
+      "type": "array",
+      "items": {
+        "$ref": "article.schema.json"
+      }
+    }
+  },
+  "additionalProperties": false
+}
