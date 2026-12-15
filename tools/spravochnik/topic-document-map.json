@@ -309,13 +309,15 @@
       "document_ids": [
         "gost-r-50571-7-701-2024",
         "sp-256-2016",
-        "gost-r-50571-4-41-2022"
+        "gost-r-50571-4-41-2022",
+        "pue-chapter-7-1"
       ],
       "requirement_ids": [
         "gost-701-2024-701-4-1-rcd",
         "gost-701-2024-701-5-equipment-ip",
         "sp-256-15-41-sockets",
-        "sp-256-10-13-rcd"
+        "sp-256-10-13-rcd",
+        "pue-7-1-52-bathroom-controls"
       ],
       "status": "пункты предварительно сопоставлены; юридическая проверка продолжается"
     },
@@ -823,7 +825,8 @@
         "gost-14254-2015"
       ],
       "requirement_ids": [
-        "pue-7-1-51-switch-height"
+        "pue-7-1-51-switch-height",
+        "pue-7-1-52-bathroom-controls"
       ],
       "status": "пункты предварительно сопоставлены; юридическая проверка продолжается"
     },
