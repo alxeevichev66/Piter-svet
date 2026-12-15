@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Статья справочника",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "section",
+    "summary",
+    "what_is_regulated",
+    "requirements",
+    "plain_explanation",
+    "practical_application",
+    "limitations",
+    "common_errors",
+    "related_articles",
+    "document_ids",
+    "checked_at",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "section": {
+      "type": "string"
+    },
+    "subsection": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "what_is_regulated": {
+      "type": "string"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "plain_explanation": {
+      "type": "string"
+    },
+    "practical_application": {
+      "type": "string"
+    },
+    "limitations": {
+      "type": "string"
+    },
+    "common_errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "related_articles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "document_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "checked_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "черновик",
+        "проверяется",
+        "проверена",
+        "требует обновления"
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}
