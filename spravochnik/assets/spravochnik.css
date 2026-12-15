@@ -1,0 +1,44 @@
+/* Изолированные стили нормативного справочника. Общие стили Токограда не изменяются. */
+.ref-intro{max-width:850px;margin:18px 0 30px;color:var(--text-2)}
+.ref-toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 28px}
+.ref-search{flex:1 1 280px;min-width:0;padding:14px 16px;border:1px solid rgba(217,139,58,.35);border-radius:14px;background:rgba(10,16,16,.55);color:var(--text);font:inherit}
+.ref-search::placeholder{color:var(--muted)}
+.ref-count{align-self:center;color:var(--muted);font-size:13px}
+.ref-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ref-card{display:block;padding:22px;color:var(--text);min-width:0}
+.ref-card:hover{transform:translateY(-2px);color:var(--text)}
+.ref-card__num{display:block;color:var(--amber);font-size:12px;font-weight:700;letter-spacing:.1em;margin-bottom:8px}
+.ref-card h2,.ref-card h3{font-size:19px;line-height:1.3;margin:0 0 9px}
+.ref-card p{color:var(--muted);font-size:14px;line-height:1.5}
+.ref-arrow{display:inline-block;margin-top:14px;color:var(--amber);font-size:13px}
+.ref-section{margin:32px 0}
+.ref-section__head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:14px}
+.ref-section__head h2{font-size:24px}
+.ref-section__head a{font-size:13px;white-space:nowrap}
+.ref-topic-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ref-topic{display:flex;gap:12px;align-items:flex-start;padding:13px 15px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.055);color:var(--text-2)}
+.ref-topic:hover{background:rgba(217,139,58,.08);color:var(--text)}
+.ref-topic__num{flex:0 0 42px;color:var(--amber);font-size:12px;font-weight:700;padding-top:2px}
+.ref-topic__name{font-size:14px;line-height:1.4}
+.ref-crumb{margin:18px 0 28px}
+.ref-article{padding:clamp(20px,4vw,38px);margin:20px 0 24px}
+.ref-article h2{font-size:22px;margin:28px 0 12px}
+.ref-article h2:first-child{margin-top:0}
+.ref-article p,.ref-article li{color:var(--text-2);line-height:1.7}
+.ref-article p+p{margin-top:10px}
+.ref-article ul,.ref-article ol{padding-left:22px;margin:10px 0}
+.ref-article li+li{margin-top:7px}
+.ref-notice{padding:16px 18px;border-left:3px solid var(--amber);background:rgba(217,139,58,.08);border-radius:0 12px 12px 0;margin:18px 0;color:var(--text-2)}
+.ref-status{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(217,139,58,.35);border-radius:99px;padding:5px 10px;color:var(--sand);font-size:12px}
+.ref-docs{display:grid;gap:10px;margin-top:14px}
+.ref-doc{padding:15px 17px;border:1px solid rgba(255,255,255,.07);border-radius:14px;background:rgba(255,255,255,.025)}
+.ref-doc b{display:block;color:var(--text);margin-bottom:4px}
+.ref-doc p{font-size:13px;margin:0 0 7px}
+.ref-doc a{font-size:13px}
+.ref-meta{color:var(--muted);font-size:13px;margin-top:10px}
+.ref-related{display:flex;flex-wrap:wrap;gap:8px}
+.ref-related a{display:inline-block;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,.05);font-size:13px}
+.ref-pagination{display:flex;justify-content:space-between;gap:12px;margin:20px 0 42px}
+.ref-pagination a{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);font-size:13px}
+.ref-empty{display:none;padding:20px;color:var(--muted)}
+@media(max-width:700px){.ref-grid,.ref-topic-list{grid-template-columns:1fr}.ref-section__head h2{font-size:20px}.ref-card{padding:18px}.ref-article h2{font-size:19px}.ref-pagination{flex-direction:column}}
