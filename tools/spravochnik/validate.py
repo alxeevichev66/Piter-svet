@@ -33,21 +33,24 @@ def main() -> int:
     articles = load("articles.json")["articles"]
     documents = load("documents.json")["documents"]
     requirements = load("requirements.json")["requirements"]
+    topic_map = load("topic-document-map.json")["topics"]
 
-    topic_rows = [(s, t) for s in sections for t in s["items"]]
-    topic_numbers = [t["number"] for _, t in topic_rows]
-    article_numbers = [a["subsection"] for a in articles]
-    doc_ids = [d["id"] for d in documents]
+    topic_rows = [(section, topic) for section in sections for topic in section["items"]]
+    topic_numbers = [topic["number"] for _, topic in topic_rows]
+    article_numbers = [article["subsection"] for article in articles]
+    doc_ids = [doc["id"] for doc in documents]
     doc_id_set = set(doc_ids)
+    requirement_ids = {item["id"] for item in requirements}
 
     require(len(sections) == 11, f"Ожидалось 11 разделов, найдено {len(sections)}", errors)
     require(len(topic_rows) == 102, f"Ожидалось 102 подраздела, найдено {len(topic_rows)}", errors)
     require(len(set(topic_numbers)) == len(topic_numbers), "Повторяются номера подразделов", errors)
     require(len(set(doc_ids)) == len(doc_ids), "Повторяются ID документов", errors)
+    require(len(requirement_ids) == len(requirements), "Повторяются ID требований", errors)
     require(len(set(article_numbers)) == len(article_numbers), "Повторяются записи статей", errors)
     require(set(topic_numbers) == set(article_numbers), "Состав articles.json не совпадает с sections.json", errors)
 
-    article_by_number = {a["subsection"]: a for a in articles}
+    article_by_number = {article["subsection"]: article for article in articles}
     for section, topic in topic_rows:
         number = topic["number"]
         article = article_by_number.get(number)
@@ -56,12 +59,14 @@ def main() -> int:
             require(article["title"] == topic["title"], f"{number}: название статьи не совпадает с оглавлением", errors)
             for ref in article.get("document_ids", []):
                 require(ref in doc_id_set, f"{number}: неизвестный document_id {ref}", errors)
+            for ref in article.get("requirements", []):
+                require(ref in requirement_ids, f"{number}: неизвестный requirement_id {ref}", errors)
         page = BASE / "temy" / slugify(topic["slug"]) / "index.html"
         require(page.is_file(), f"{number}: отсутствует страница {page.relative_to(ROOT)}", errors)
         if page.is_file():
             html = page.read_text(encoding="utf-8")
             require(f'<h1 class="h2">{topic["title"]}</h1>' in html, f"{number}: H1 не совпадает с оглавлением", errors)
-            require("rel=\"canonical\"" in html, f"{number}: отсутствует canonical", errors)
+            require('rel="canonical"' in html, f"{number}: отсутствует canonical", errors)
             require("/spravochnik/assets/spravochnik.css" in html, f"{number}: не подключён отдельный CSS", errors)
 
     for section in sections:
@@ -79,16 +84,22 @@ def main() -> int:
                 except ValueError:
                     errors.append(f"{doc['id']}: неверная дата изменения {effective}")
 
-    for req in requirements:
-        require(req.get("document_id") in doc_id_set, f"{req.get('id')}: ссылка на неизвестный документ", errors)
-        require(bool(req.get("clause")) and bool(req.get("quote")), f"{req.get('id')}: нет пункта или точной цитаты", errors)
+    for item in requirements:
+        require(item.get("document_id") in doc_id_set, f"{item.get('id')}: ссылка на неизвестный документ", errors)
+        require(bool(item.get("clause")) and bool(item.get("quote")), f"{item.get('id')}: нет пункта или выдержки", errors)
+
+    for item in topic_map:
+        for ref in item.get("document_ids", []):
+            require(ref in doc_id_set, f"Карта {item.get('topic')}: неизвестный document_id {ref}", errors)
+        for ref in item.get("requirement_ids", []):
+            require(ref in requirement_ids, f"Карта {item.get('topic')}: неизвестный requirement_id {ref}", errors)
 
     root_index = BASE / "index.html"
     require(root_index.is_file(), "Нет главной страницы справочника", errors)
     if root_index.is_file():
         root_html = root_index.read_text(encoding="utf-8")
-        require(root_html.count('data-ref-item') == 102, "В дереве главной страницы должно быть 102 темы", errors)
-        require('/spravochnik/dokumenty/' in root_html, "На главной странице нет ссылки на нормативную библиотеку", errors)
+        require(root_html.count("data-ref-item") == 102, "В дереве главной страницы должно быть 102 темы", errors)
+        require("/spravochnik/dokumenty/" in root_html, "На главной странице нет ссылки на нормативную библиотеку", errors)
 
     for required in [
         BASE / "assets" / "spravochnik.css",
@@ -97,7 +108,6 @@ def main() -> int:
     ]:
         require(required.is_file(), f"Отсутствует обязательный ресурс {required.relative_to(ROOT)}", errors)
 
-    # Проверяем внутренние ссылки, ведущие на страницы справочника.
     html_files = list(BASE.rglob("*.html"))
     for page in html_files:
         source = page.read_text(encoding="utf-8")
@@ -113,9 +123,10 @@ def main() -> int:
             print(" -", error)
         print(f"Всего ошибок: {len(errors)}")
         return 1
+
     print("Проверка структуры пройдена.")
-    print(f"Разделов: {len(sections)}; подразделов: {len(topic_rows)}; страниц справочника: {len(html_files)}; документов: {len(documents)}; проверенных нормативных требований: {len(requirements)}.")
-    print("Внимание: структурная проверка не заменяет юридическую и техническую проверку содержания.")
+    print(f"Разделов: {len(sections)}; подразделов: {len(topic_rows)}; страниц справочника: {len(html_files)}; документов: {len(documents)}; записей требований: {len(requirements)}; тем в карте документов: {len(topic_map)}.")
+    print("Структурная проверка не заменяет юридическую и техническую проверку содержания.")
     return 0
 
 if __name__ == "__main__":
