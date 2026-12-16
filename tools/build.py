@@ -328,6 +328,21 @@ def enrich_electrician_jsonld():
         if isinstance(node, dict):
             kind = node.get("@type", [])
             if kind == "Electrician" or (isinstance(kind, list) and "Electrician" in kind):
+                node.setdefault("address", {
+                    "@type": "PostalAddress",
+                    "addressLocality": "Санкт-Петербург",
+                    "addressRegion": "Санкт-Петербург",
+                    "streetAddress": "[АДРЕС]",
+                    "postalCode": "[ИНДЕКС]",
+                    "addressCountry": "RU",
+                })
+                node.setdefault("geo", {
+                    "@type": "GeoCoordinates",
+                    "latitude": "[ШИРОТА]",
+                    "longitude": "[ДОЛГОТА]",
+                })
+                node.setdefault("taxID", "[ИНН]")
+                node.setdefault("identifier", "[ОГРНИП/ОГРН]")
                 node.setdefault("priceRange", "₽₽")
                 existing = node.setdefault("makesOffer", [])
                 if not isinstance(existing, list):
