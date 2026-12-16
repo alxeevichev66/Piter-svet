@@ -316,6 +316,30 @@ def build_home_latest(posts):
         f.write_text(new, encoding="utf-8")
 
 
+def build_global_navigation():
+    """Единая навигация по сайту: контакты и отзывы доступны из шапки и футера."""
+    nav = ('<nav class="nav" aria-label="Разделы"><a href="/uslugi/">Услуги</a>'
+           '<a href="/raboty/">Работы</a><a href="/price/">Цены</a>'
+           '<a href="/kalkulyator/">Калькулятор</a><a href="/blog/">Статьи</a>'
+           '<a href="/contacts/">Контакты</a><a href="/otzyvy/">Отзывы</a></nav>')
+    footer = ('<footer class="footer">\\n      <span>© 2026 Токоград · электромонтаж в Санкт-Петербурге</span>\\n'
+              '      <nav aria-label="Нижнее меню"><a href="/uslugi/">Услуги</a><a href="/price/">Цены</a>'
+              '<a href="/contacts/">Контакты</a><a href="/otzyvy/">Отзывы</a><a href="/blog/">Статьи</a>'
+              '<a href="/privacy/">Конфиденциальность</a><a href="tel:+79601604425">+7 960 160-44-25</a></nav>\\n    </footer>')
+    changed = 0
+    for f in ROOT.rglob("*.html"):
+        rel = f.relative_to(ROOT)
+        if any(part.startswith(".") for part in rel.parts) or rel.parts[0] in {"tools", "api", "node_modules", "privacy"}:
+            continue
+        text = f.read_text(encoding="utf-8")
+        new = re.sub(r'<nav class="nav" aria-label="Разделы">.*?</nav>', lambda m: nav, text, count=1, flags=re.S)
+        new = re.sub(r'<footer class="footer">.*?</footer>', lambda m: footer, new, count=1, flags=re.S)
+        if new != text:
+            f.write_text(new, encoding="utf-8")
+            changed += 1
+    print(f"навигация и футер обновлены: {changed} страниц")
+
+
 def build_sitemap(posts):
     today = date.today().isoformat()
     pages = []
@@ -329,7 +353,7 @@ def build_sitemap(posts):
         url_path = "/" if rel.parent == Path(".") else "/" + rel.parent.as_posix() + "/"
         lastmod = meta(text, "article:modified") or meta(text, "article:published") or today
         prio = "1.0" if url_path == "/" else ("0.9" if url_path.startswith(("/uslugi/", "/kalkulyator/", "/price/", "/raboty/")) else ("0.8" if url_path.startswith("/blog/") else "0.3"))
-        pages.append((url_path, lastmod, prio))
+        freq = "weekly" if url_path.startswith("/uslugi/") else "monthly"\n        pages.append((url_path, lastmod, prio, freq))
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, lastmod, prio in pages:
