@@ -360,7 +360,7 @@ def enrich_electrician_jsonld():
                 changed += 1
                 return '<script type="application/ld+json">' + after + '</script>'
             return match.group(0)
-        new = re.sub(r'<script type="application/ld\\+json">(.*?)</script>', replace_ld, text, flags=re.S)
+        new = re.sub(r'<script type="application/ld\+json">(.*?)</script>', replace_ld, text, flags=re.S)
         if new != text:
             f.write_text(new, encoding="utf-8")
     print(f"JSON-LD Electrician дополнен: {changed} блоков")
@@ -374,7 +374,8 @@ def build_global_navigation():
            '<a href="/contacts/">Контакты</a><a href="/otzyvy/">Отзывы</a></nav>')
     footer = ('<footer class="footer"><span>© 2026 Токоград · электромонтаж в Санкт-Петербурге</span>'
               '      <nav aria-label="Нижнее меню"><a href="/uslugi/">Услуги</a><a href="/price/">Цены</a>'
-              '<a href="/contacts/">Контакты</a><a href="/otzyvy/">Отзывы</a><a href="/blog/">Статьи</a>'
+              '<a href="/uslugi/sborka-elektroshchita-spb/">Сборка щита</a><a href="/uslugi/elektrika-v-chastnom-dome-spb/">Электрика в доме</a>'
+              '<a href="/uslugi/electric-spb/">Вызов электрика</a><a href="/contacts/">Контакты</a><a href="/otzyvy/">Отзывы</a><a href="/blog/">Статьи</a>'
               '<a href="/privacy/">Конфиденциальность</a><a href="tel:+79601604425">+7 960 160-44-25</a></nav></footer>')
     changed = 0
     for f in ROOT.rglob("*.html"):
