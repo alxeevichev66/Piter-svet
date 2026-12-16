@@ -322,7 +322,7 @@ def build_global_navigation():
            '<a href="/raboty/">Работы</a><a href="/price/">Цены</a>'
            '<a href="/kalkulyator/">Калькулятор</a><a href="/blog/">Статьи</a>'
            '<a href="/contacts/">Контакты</a><a href="/otzyvy/">Отзывы</a></nav>')
-    footer = ('<footer class="footer">\\n      <span>© 2026 Токоград · электромонтаж в Санкт-Петербурге</span>\\n'
+    footer = ('<footer class="footer"><span>© 2026 Токоград · электромонтаж в Санкт-Петербурге</span>'
               '      <nav aria-label="Нижнее меню"><a href="/uslugi/">Услуги</a><a href="/price/">Цены</a>'
               '<a href="/contacts/">Контакты</a><a href="/otzyvy/">Отзывы</a><a href="/blog/">Статьи</a>'
               '<a href="/privacy/">Конфиденциальность</a><a href="tel:+79601604425">+7 960 160-44-25</a></nav>\\n    </footer>')
@@ -353,11 +353,12 @@ def build_sitemap(posts):
         url_path = "/" if rel.parent == Path(".") else "/" + rel.parent.as_posix() + "/"
         lastmod = meta(text, "article:modified") or meta(text, "article:published") or today
         prio = "1.0" if url_path == "/" else ("0.9" if url_path.startswith(("/uslugi/", "/kalkulyator/", "/price/", "/raboty/")) else ("0.8" if url_path.startswith("/blog/") else "0.3"))
-        freq = "weekly" if url_path.startswith("/uslugi/") else "monthly"\n        pages.append((url_path, lastmod, prio, freq))
+        freq = "weekly" if url_path.startswith("/uslugi/") else "monthly"
+        pages.append((url_path, lastmod, prio, freq))
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for path, lastmod, prio in pages:
-        lines.append(f"  <url><loc>{BASE}{path}</loc><lastmod>{lastmod}</lastmod><priority>{prio}</priority></url>")
+    for path, lastmod, prio, freq in pages:
+        lines.append(f"  <url><loc>{BASE}{path}</loc><lastmod>{lastmod}</lastmod><changefreq>{freq}</changefreq><priority>{prio}</priority></url>")
     lines.append("</urlset>")
     (ROOT / "sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"sitemap.xml: страниц — {len(pages)}")
