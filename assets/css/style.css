@@ -483,6 +483,10 @@ input[type=range]{width:100%;accent-color:var(--amber);height:28px;margin:0}
 @media(max-width:760px){.contact__social{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.contact__social .btn{font-size:12px;padding:0 4px;min-height:42px}}
 
 
+/* Текстовая часть контактного блока диагностики. */
+.diagnostic-contact__copy{display:flex;flex-direction:column;gap:8px}
+.diagnostic-contact__copy p{margin:0;color:#D3D6DA;line-height:1.55}
+
 /* Компоновка кнопок связи на странице диагностики. */
 .hero__actions--social{display:flex;gap:10px;flex-wrap:nowrap;justify-content:center;margin-top:10px}
 .hero__actions--social .btn{flex:1;min-width:0;padding:0 8px;min-height:44px;font-size:14px}
