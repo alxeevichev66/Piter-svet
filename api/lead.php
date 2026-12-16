@@ -74,7 +74,7 @@ $desiredDate = clean((string)($_POST['desired_date'] ?? ''), 10);
 if ($desiredDate !== '' && !preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $desiredDate)) {
     respond(false, 'Проверьте желаемую дату вызова.', 422);
 }
-if ($desiredDate !== '') $comment = trim($comment . "\\nЖелаемая дата вызова: " . $desiredDate);
+if ($desiredDate !== '') $comment = trim($comment . "\nЖелаемая дата вызова: " . $desiredDate);
 if ($area !== '' && preg_match('/^\d+([.,]\d+)?$/', $area)) $area .= ' м²';
 $calc    = clean((string)($_POST['calc'] ?? ''), 160);
 $consent = ($_POST['consent'] ?? '') === '1';
