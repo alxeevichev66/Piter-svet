@@ -317,54 +317,34 @@ def build_home_latest(posts):
 
 
 def enrich_electrician_jsonld():
-    """Дополняет существующие Electrician-сущности известными услугами и ценовым диапазоном."""
+    """Удаляет неподтверждённые реквизиты из всех Electrician-сущностей."""
     import json
-    offers = [
-        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Сборка электрощита"}},
-        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Электрика в частном доме"}},
-        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Вызов электрика на дом"}},
-    ]
+    removed_keys = ("address", "geo", "taxID", "identifier", "priceRange", "makesOffer")
     changed = 0
+
     def visit(node):
+        nonlocal changed
         if isinstance(node, dict):
             kind = node.get("@type", [])
             if kind == "Electrician" or (isinstance(kind, list) and "Electrician" in kind):
-                node.setdefault("address", {
-                    "@type": "PostalAddress",
-                    "addressLocality": "Санкт-Петербург",
-                    "addressRegion": "Санкт-Петербург",
-                    "streetAddress": "[АДРЕС]",
-                    "postalCode": "[ИНДЕКС]",
-                    "addressCountry": "RU",
-                })
-                node.setdefault("geo", {
-                    "@type": "GeoCoordinates",
-                    "latitude": "[ШИРОТА]",
-                    "longitude": "[ДОЛГОТА]",
-                })
-                node.setdefault("taxID", "[ИНН]")
-                node.setdefault("identifier", "[ОГРНИП/ОГРН]")
-                node.setdefault("priceRange", "₽₽")
-                existing = node.setdefault("makesOffer", [])
-                if not isinstance(existing, list):
-                    existing = [existing]
-                    node["makesOffer"] = existing
-                names = {item.get("itemOffered", {}).get("name") for item in existing if isinstance(item, dict)}
-                for offer in offers:
-                    if offer["itemOffered"]["name"] not in names:
-                        existing.append(offer)
-            for value in node.values():
+                before = set(node)
+                for key in removed_keys:
+                    node.pop(key, None)
+                if set(node) != before:
+                    changed += 1
+            for value in list(node.values()):
                 visit(value)
         elif isinstance(node, list):
             for value in node:
                 visit(value)
+
     for f in ROOT.rglob("*.html"):
         rel = f.relative_to(ROOT)
         if any(part.startswith(".") for part in rel.parts) or rel.parts[0] in {"tools", "api", "node_modules", "privacy"}:
             continue
-        text = f.read_text(encoding="utf-8")
+        page = f.read_text(encoding="utf-8")
+
         def replace_ld(match):
-            nonlocal changed
             try:
                 data = json.loads(match.group(1))
             except (ValueError, TypeError):
@@ -373,13 +353,40 @@ def enrich_electrician_jsonld():
             visit(data)
             after = json.dumps(data, ensure_ascii=False)
             if after != before:
-                changed += 1
                 return '<script type="application/ld+json">' + after + '</script>'
             return match.group(0)
-        new = re.sub(r'<script type="application/ld\+json">(.*?)</script>', replace_ld, text, flags=re.S)
-        if new != text:
-            f.write_text(new, encoding="utf-8")
-    print(f"JSON-LD Electrician дополнен: {changed} блоков")
+
+        updated = re.sub(r'<script type="application/ld\\+json">(.*?)</script>', replace_ld, page, flags=re.S)
+        if updated != page:
+            f.write_text(updated, encoding="utf-8")
+    print(f"неподтверждённые свойства Electrician удалены: {changed} сущностей")
+
+
+def build_blog_collection_ld(posts):
+    """Добавляет CollectionPage и ItemList со ссылками на все опубликованные статьи."""
+    import json
+    data = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Статьи электрика о проводке и щитах",
+        "url": BASE + "/blog/",
+        "mainEntity": {
+            "@type": "ItemList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": i, "url": BASE + "/blog/" + post["slug"] + "/", "name": post["title"]}
+                for i, post in enumerate(posts, 1)
+            ],
+        },
+    }
+    f = ROOT / "blog" / "index.html"
+    page = f.read_text(encoding="utf-8")
+    if "<!-- BLOGLD:START" not in page:
+        page = page.replace("</head>", "<!-- BLOGLD:START --><!-- BLOGLD:END -->\\n</head>", 1)
+    ld = '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + '</script>'
+    updated = replace_block(page, "BLOGLD", ld)
+    if updated != page:
+        f.write_text(updated, encoding="utf-8")
+    print(f"Blog CollectionPage: статей — {len(posts)}")
 
 
 def normalize_image_attributes():
@@ -489,6 +496,7 @@ def check_placeholders():
 if __name__ == "__main__":
     posts = collect_posts()
     build_blog_index(posts)
+    build_blog_collection_ld(posts)
     build_article_nav(posts)
     build_toc_and_checks(posts)
     build_author_and_service(posts)
