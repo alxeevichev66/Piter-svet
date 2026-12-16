@@ -401,7 +401,7 @@ def normalize_image_attributes():
             if tag != match.group(0):
                 changed += 1
             return tag
-        new = re.sub(r'<img\\b[^>]*>', fix_img, text, flags=re.S)
+        new = re.sub(r'<img\b[^>]*>', fix_img, text, flags=re.S)
         if new != text:
             f.write_text(new, encoding="utf-8")
     print(f"атрибуты изображений обновлены: {changed}")
