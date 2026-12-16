@@ -269,6 +269,8 @@ input[type=range]{width:100%;accent-color:var(--amber);height:28px;margin:0}
   .hero__title{font-size:36px}
   .hero__text{font-size:16px}
   .hero__main{padding:26px 20px 28px}
+  .hero__callout{flex-direction:column;align-items:stretch;padding:18px 20px}
+  .hero__callout .btn{width:100%}
   .check,.contact{padding:28px 22px}
   .calc{padding:22px 20px}
   .calc__divider{display:none}
