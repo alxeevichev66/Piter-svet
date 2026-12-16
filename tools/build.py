@@ -488,7 +488,7 @@ def bust_cache():
 
 def check_placeholders():
     warn = []
-    pattern = re.compile(r'\\[[A-ZА-ЯЁ][^\\]]{1,100}\\]')
+    pattern = re.compile(r'\[[A-ZА-ЯЁ][^\]]{1,100}\]')
     for f in ROOT.rglob("*.html"):
         content = f.read_text(encoding="utf-8")
         if "{{" in content or pattern.search(content):
