@@ -319,7 +319,7 @@ def build_home_latest(posts):
 def enrich_electrician_jsonld():
     """Удаляет неподтверждённые реквизиты из всех Electrician-сущностей."""
     import json
-    allowed_keys = {"@type", "@id", "name", "telephone", "url", "openingHoursSpecification", "areaServed", "address"}
+    allowed_keys = {"@type", "@id", "name", "telephone", "url", "openingHoursSpecification", "areaServed", "address", "taxID"}
     changed = 0
 
     def visit(node):
@@ -422,11 +422,11 @@ def build_global_navigation():
     nav = ('<nav class="nav" aria-label="Разделы"><a href="/uslugi/">Услуги</a>'
            '<a href="/raboty/">Работы</a><a href="/price/">Цены</a>'
            '<a href="/kalkulyator/">Калькулятор</a><a href="/blog/">Статьи</a>'
-           '<a href="/contacts/">Контакты</a><a href="/otzyvy/">Отзывы</a></nav>')
+           '<a href="/contacts/">Контакты</a></nav>')
     footer = ('<footer class="footer"><span>© 2026 Токоград · электромонтаж в Санкт-Петербурге</span>'
               '      <nav aria-label="Нижнее меню"><a href="/uslugi/">Услуги</a><a href="/price/">Цены</a>'
-              '<a href="/uslugi/sborka-elektroshchita-spb/">Сборка щита</a><a href="/uslugi/elektrika-v-chastnom-dome-spb/">Электрика в доме</a>'
-              '<a href="/uslugi/electric-spb/">Вызов электрика</a><a href="/contacts/">Контакты</a><a href="/otzyvy/">Отзывы</a><a href="/blog/">Статьи</a>'
+              '<a href="/uslugi/elektrika-v-chastnom-dome-spb/">Электрика в доме</a>'
+              '<a href="/uslugi/electric-spb/">Вызов электрика</a><a href="/contacts/">Контакты</a><a href="/blog/">Статьи</a>'
               '<a href="/privacy/">Конфиденциальность</a><a href="tel:+79601604425">+7 960 160-44-25</a></nav></footer>')
     changed = 0
     for f in ROOT.rglob("*.html"):
@@ -453,6 +453,9 @@ def build_sitemap(posts):
         if 'name="robots" content="noindex' in text:
             continue
         url_path = "/" if rel.parent == Path(".") else "/" + rel.parent.as_posix() + "/"
+        # Эта посадочная перенаправляет на страницу электрики под ключ и не должна попадать в sitemap.
+        if url_path == "/uslugi/sborka-elektroshchita-spb/":
+            continue
         lastmod = meta(text, "article:modified") or meta(text, "article:published") or today
         prio = "1.0" if url_path == "/" else ("0.9" if url_path.startswith(("/uslugi/", "/kalkulyator/", "/price/", "/raboty/")) else ("0.8" if url_path.startswith("/blog/") else "0.3"))
         freq = "weekly" if url_path.startswith("/uslugi/") else "monthly"
