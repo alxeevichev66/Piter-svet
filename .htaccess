@@ -7,9 +7,6 @@ ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # Услуга закрыта: щит только в составе комплекса
-  RewriteRule ^uslugi/sborka-elektroshchita-spb(/.*)?$ https://tokograd.ru/uslugi/elektrika-pod-klyuch-spb/ [R=301,L]
-
   # Старый домен → tokograd.ru
   RewriteCond %{HTTP_HOST} ^(www\.)?xn----dtbhcl5bjjfg\.xn--p1ai$ [NC]
   RewriteRule ^ https://tokograd.ru%{REQUEST_URI} [R=301,L]
