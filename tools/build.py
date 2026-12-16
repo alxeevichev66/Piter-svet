@@ -488,11 +488,13 @@ def bust_cache():
 
 def check_placeholders():
     warn = []
+    pattern = re.compile(r'\\[[A-ZА-ЯЁ][^\\]]{1,100}\\]')
     for f in ROOT.rglob("*.html"):
-        if "{{" in f.read_text(encoding="utf-8"):
+        content = f.read_text(encoding="utf-8")
+        if "{{" in content or pattern.search(content):
             warn.append(str(f.relative_to(ROOT)))
     for w in warn:
-        print(f"! незаполненный шаблон {{{{...}}}} в {w}", file=sys.stderr)
+        print(f"! незаполненный шаблон в {w}", file=sys.stderr)
 
 
 if __name__ == "__main__":
