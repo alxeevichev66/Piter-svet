@@ -316,6 +316,56 @@ def build_home_latest(posts):
         f.write_text(new, encoding="utf-8")
 
 
+def enrich_electrician_jsonld():
+    """Дополняет существующие Electrician-сущности известными услугами и ценовым диапазоном."""
+    offers = [
+        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Сборка электрощита"}},
+        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Электрика в частном доме"}},
+        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Вызов электрика на дом"}},
+    ]
+    changed = 0
+    def visit(node):
+        if isinstance(node, dict):
+            kind = node.get("@type", [])
+            if kind == "Electrician" or (isinstance(kind, list) and "Electrician" in kind):
+                node.setdefault("priceRange", "₽₽")
+                existing = node.setdefault("makesOffer", [])
+                if not isinstance(existing, list):
+                    existing = [existing]
+                    node["makesOffer"] = existing
+                names = {item.get("itemOffered", {}).get("name") for item in existing if isinstance(item, dict)}
+                for offer in offers:
+                    if offer["itemOffered"]["name"] not in names:
+                        existing.append(offer)
+            for value in node.values():
+                visit(value)
+        elif isinstance(node, list):
+            for value in node:
+                visit(value)
+    for f in ROOT.rglob("*.html"):
+        rel = f.relative_to(ROOT)
+        if any(part.startswith(".") for part in rel.parts) or rel.parts[0] in {"tools", "api", "node_modules", "privacy"}:
+            continue
+        text = f.read_text(encoding="utf-8")
+        def replace_ld(match):
+            nonlocal changed
+            try:
+                data = json.loads(match.group(1))
+            except (ValueError, TypeError):
+                return match.group(0)
+            before = json.dumps(data, ensure_ascii=False, sort_keys=True)
+            visit(data)
+            after = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+            if after != before:
+                changed += 1
+                return '<script type="application/ld+json">' + after + '</script>'
+            return match.group(0)
+        new = re.sub(r'<script type="application/ld\\+json">(.*?)</script>', replace_ld, text, flags=re.S)
+        if new != text:
+            f.write_text(new, encoding="utf-8")
+    print(f"JSON-LD Electrician дополнен: {changed} блоков")
+
+
 def build_global_navigation():
     """Единая навигация по сайту: контакты и отзывы доступны из шапки и футера."""
     nav = ('<nav class="nav" aria-label="Разделы"><a href="/uslugi/">Услуги</a>'
@@ -325,7 +375,7 @@ def build_global_navigation():
     footer = ('<footer class="footer"><span>© 2026 Токоград · электромонтаж в Санкт-Петербурге</span>'
               '      <nav aria-label="Нижнее меню"><a href="/uslugi/">Услуги</a><a href="/price/">Цены</a>'
               '<a href="/contacts/">Контакты</a><a href="/otzyvy/">Отзывы</a><a href="/blog/">Статьи</a>'
-              '<a href="/privacy/">Конфиденциальность</a><a href="tel:+79601604425">+7 960 160-44-25</a></nav>\\n    </footer>')
+              '<a href="/privacy/">Конфиденциальность</a><a href="tel:+79601604425">+7 960 160-44-25</a></nav></footer>')
     changed = 0
     for f in ROOT.rglob("*.html"):
         rel = f.relative_to(ROOT)
