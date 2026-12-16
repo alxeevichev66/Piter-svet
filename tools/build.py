@@ -356,7 +356,7 @@ def enrich_electrician_jsonld():
                 return '<script type="application/ld+json">' + after + '</script>'
             return match.group(0)
 
-        updated = re.sub(r'<script type="application/ld\\+json">(.*?)</script>', replace_ld, page, flags=re.S)
+        updated = re.sub(r'<script type="application/ld\+json">(.*?)</script>', replace_ld, page, flags=re.S)
         if updated != page:
             f.write_text(updated, encoding="utf-8")
     print(f"неподтверждённые свойства Electrician удалены: {changed} сущностей")
@@ -381,7 +381,7 @@ def build_blog_collection_ld(posts):
     f = ROOT / "blog" / "index.html"
     page = f.read_text(encoding="utf-8")
     if "<!-- BLOGLD:START" not in page:
-        page = page.replace("</head>", "<!-- BLOGLD:START --><!-- BLOGLD:END -->\\n</head>", 1)
+        page = page.replace("</head>", "<!-- BLOGLD:START -->\n<!-- BLOGLD:END -->\n</head>", 1)
     ld = '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + '</script>'
     updated = replace_block(page, "BLOGLD", ld)
     if updated != page:
