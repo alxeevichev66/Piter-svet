@@ -473,8 +473,32 @@ input[type=range]{width:100%;accent-color:var(--amber);height:28px;margin:0}
 
 
 /* Кнопки-ссылки в стиле плиток и компактная строка прямой связи в форме. */
-.btn--tile{background:rgba(10,16,15,.32);color:var(--text);border:1px solid rgba(255,255,255,.12);box-shadow:none}
-.btn--tile:hover{background:rgba(255,255,255,.07);color:var(--text)}
+.btn--tile{background:var(--glass);color:var(--text);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 22px rgba(0,0,0,.18);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+.btn--tile:hover{background:linear-gradient(155deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 60%),rgba(40,52,50,.10);color:var(--text);border-color:rgba(255,255,255,.18)}
+/* Прямые контакты оформлены как переключатели типа объекта («Квартира», «Дом»). */
+.btn--choice{min-height:44px;padding:0 18px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--text-2);font-size:15px;font-family:var(--font);font-weight:600;box-shadow:none;-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+.btn--choice:hover{background:rgba(255,255,255,.08);color:var(--text);border-color:rgba(255,255,255,.18)}
 .contact__social{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .contact__social .btn{width:100%;min-width:0;padding:0 8px;font-size:14px}
 @media(max-width:760px){.contact__social{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.contact__social .btn{font-size:12px;padding:0 4px;min-height:42px}}
+
+
+/* Текстовая часть контактного блока диагностики. */
+.diagnostic-contact__copy{display:flex;flex-direction:column;gap:8px}
+.diagnostic-contact__copy p{margin:0;color:#D3D6DA;line-height:1.55}
+
+/* Компоновка кнопок связи на странице диагностики. */
+.hero__actions--social{display:flex;gap:10px;flex-wrap:nowrap;justify-content:center;margin-top:10px}
+.hero__actions--social .btn{flex:1;min-width:0;padding:0 8px;min-height:44px;font-size:14px}
+.diagnostic-contact__buttons{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 auto;width:100%;max-width:360px;flex:0 1 360px}
+.diagnostic-contact__buttons>.btn{width:100%;max-width:360px}
+.diagnostic-contact__social{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.diagnostic-contact__social .btn{width:100%;min-width:0;padding:0 8px;font-size:14px}
+@media(max-width:760px){
+  .hero__actions--social{gap:6px}
+  .hero__actions--social .btn{font-size:12px;padding:0 4px;min-height:42px}
+  .diagnostic-contact__buttons{max-width:100%;flex-basis:100%;margin-top:4px}
+  .diagnostic-contact__buttons>.btn{max-width:360px}
+  .diagnostic-contact__social{gap:6px}
+  .diagnostic-contact__social .btn{font-size:12px;padding:0 4px;min-height:42px}
+}
