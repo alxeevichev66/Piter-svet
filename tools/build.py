@@ -318,6 +318,7 @@ def build_home_latest(posts):
 
 def enrich_electrician_jsonld():
     """Дополняет существующие Electrician-сущности известными услугами и ценовым диапазоном."""
+    import json
     offers = [
         {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Сборка электрощита"}},
         {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Электрика в частном доме"}},
