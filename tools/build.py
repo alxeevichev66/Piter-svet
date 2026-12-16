@@ -353,9 +353,9 @@ def enrich_electrician_jsonld():
                 data = json.loads(match.group(1))
             except (ValueError, TypeError):
                 return match.group(0)
-            before = json.dumps(data, ensure_ascii=False, sort_keys=True)
+            before = json.dumps(data, ensure_ascii=False)
             visit(data)
-            after = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+            after = json.dumps(data, ensure_ascii=False)
             if after != before:
                 changed += 1
                 return '<script type="application/ld+json">' + after + '</script>'
@@ -364,6 +364,32 @@ def enrich_electrician_jsonld():
         if new != text:
             f.write_text(new, encoding="utf-8")
     print(f"JSON-LD Electrician дополнен: {changed} блоков")
+
+
+def normalize_image_attributes():
+    """Добавляет async decoding ленивым изображениям и размеры служебным/лайтбокс-изображениям."""
+    changed = 0
+    for f in ROOT.rglob("*.html"):
+        rel = f.relative_to(ROOT)
+        if any(part.startswith(".") for part in rel.parts) or rel.parts[0] in {"tools", "api", "node_modules", "privacy"}:
+            continue
+        text = f.read_text(encoding="utf-8")
+        def fix_img(match):
+            tag = match.group(0)
+            nonlocal changed
+            if 'loading="lazy"' in tag and 'decoding=' not in tag:
+                tag = tag[:-1] + ' decoding="async">'
+            if 'src="https://mc.yandex.ru/watch/' in tag and 'width=' not in tag:
+                tag = tag[:-1] + ' width="1" height="1">'
+            if 'alt="Фото работы"' in tag and 'width=' not in tag:
+                tag = tag[:-1] + ' width="560" height="560" decoding="async">'
+            if tag != match.group(0):
+                changed += 1
+            return tag
+        new = re.sub(r'<img\\b[^>]*>', fix_img, text, flags=re.S)
+        if new != text:
+            f.write_text(new, encoding="utf-8")
+    print(f"атрибуты изображений обновлены: {changed}")
 
 
 def build_global_navigation():
