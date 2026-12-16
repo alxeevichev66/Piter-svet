@@ -470,3 +470,11 @@ input[type=range]{width:100%;accent-color:var(--amber);height:28px;margin:0}
 .calc__result{min-height:240px}
 .calc__price{min-height:1.05em}
 @media(max-width:640px){.calc__result{min-height:190px}}
+
+
+/* Кнопки-ссылки в стиле плиток и компактная строка прямой связи в форме. */
+.btn--tile{background:rgba(10,16,15,.32);color:var(--text);border:1px solid rgba(255,255,255,.12);box-shadow:none}
+.btn--tile:hover{background:rgba(255,255,255,.07);color:var(--text)}
+.contact__social{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.contact__social .btn{width:100%;min-width:0;padding:0 8px;font-size:14px}
+@media(max-width:760px){.contact__social{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.contact__social .btn{font-size:12px;padding:0 4px;min-height:42px}}
