@@ -316,6 +316,122 @@ def build_home_latest(posts):
         f.write_text(new, encoding="utf-8")
 
 
+def enrich_electrician_jsonld():
+    """Дополняет существующие Electrician-сущности известными услугами и ценовым диапазоном."""
+    offers = [
+        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Сборка электрощита"}},
+        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Электрика в частном доме"}},
+        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Вызов электрика на дом"}},
+    ]
+    changed = 0
+    def visit(node):
+        if isinstance(node, dict):
+            kind = node.get("@type", [])
+            if kind == "Electrician" or (isinstance(kind, list) and "Electrician" in kind):
+                node.setdefault("address", {
+                    "@type": "PostalAddress",
+                    "addressLocality": "Санкт-Петербург",
+                    "addressRegion": "Санкт-Петербург",
+                    "streetAddress": "[АДРЕС]",
+                    "postalCode": "[ИНДЕКС]",
+                    "addressCountry": "RU",
+                })
+                node.setdefault("geo", {
+                    "@type": "GeoCoordinates",
+                    "latitude": "[ШИРОТА]",
+                    "longitude": "[ДОЛГОТА]",
+                })
+                node.setdefault("taxID", "[ИНН]")
+                node.setdefault("identifier", "[ОГРНИП/ОГРН]")
+                node.setdefault("priceRange", "₽₽")
+                existing = node.setdefault("makesOffer", [])
+                if not isinstance(existing, list):
+                    existing = [existing]
+                    node["makesOffer"] = existing
+                names = {item.get("itemOffered", {}).get("name") for item in existing if isinstance(item, dict)}
+                for offer in offers:
+                    if offer["itemOffered"]["name"] not in names:
+                        existing.append(offer)
+            for value in node.values():
+                visit(value)
+        elif isinstance(node, list):
+            for value in node:
+                visit(value)
+    for f in ROOT.rglob("*.html"):
+        rel = f.relative_to(ROOT)
+        if any(part.startswith(".") for part in rel.parts) or rel.parts[0] in {"tools", "api", "node_modules", "privacy"}:
+            continue
+        text = f.read_text(encoding="utf-8")
+        def replace_ld(match):
+            nonlocal changed
+            try:
+                data = json.loads(match.group(1))
+            except (ValueError, TypeError):
+                return match.group(0)
+            before = json.dumps(data, ensure_ascii=False)
+            visit(data)
+            after = json.dumps(data, ensure_ascii=False)
+            if after != before:
+                changed += 1
+                return '<script type="application/ld+json">' + after + '</script>'
+            return match.group(0)
+        new = re.sub(r'<script type="application/ld\+json">(.*?)</script>', replace_ld, text, flags=re.S)
+        if new != text:
+            f.write_text(new, encoding="utf-8")
+    print(f"JSON-LD Electrician дополнен: {changed} блоков")
+
+
+def normalize_image_attributes():
+    """Добавляет async decoding ленивым изображениям и размеры служебным/лайтбокс-изображениям."""
+    changed = 0
+    for f in ROOT.rglob("*.html"):
+        rel = f.relative_to(ROOT)
+        if any(part.startswith(".") for part in rel.parts) or rel.parts[0] in {"tools", "api", "node_modules", "privacy"}:
+            continue
+        text = f.read_text(encoding="utf-8")
+        def fix_img(match):
+            tag = match.group(0)
+            nonlocal changed
+            if 'loading="lazy"' in tag and 'decoding=' not in tag:
+                tag = tag[:-1] + ' decoding="async">'
+            if 'src="https://mc.yandex.ru/watch/' in tag and 'width=' not in tag:
+                tag = tag[:-1] + ' width="1" height="1">'
+            if 'alt="Фото работы"' in tag and 'width=' not in tag:
+                tag = tag[:-1] + ' width="560" height="560" decoding="async">'
+            if tag != match.group(0):
+                changed += 1
+            return tag
+        new = re.sub(r'<img\b[^>]*>', fix_img, text, flags=re.S)
+        if new != text:
+            f.write_text(new, encoding="utf-8")
+    print(f"атрибуты изображений обновлены: {changed}")
+
+
+def build_global_navigation():
+    """Единая навигация по сайту: контакты и отзывы доступны из шапки и футера."""
+    nav = ('<nav class="nav" aria-label="Разделы"><a href="/uslugi/">Услуги</a>'
+           '<a href="/raboty/">Работы</a><a href="/price/">Цены</a>'
+           '<a href="/kalkulyator/">Калькулятор</a><a href="/blog/">Статьи</a>'
+           '<a href="/contacts/">Контакты</a><a href="/otzyvy/">Отзывы</a></nav>')
+    footer = ('<footer class="footer"><span>© 2026 Токоград · электромонтаж в Санкт-Петербурге</span>'
+              '      <nav aria-label="Нижнее меню"><a href="/uslugi/">Услуги</a><a href="/price/">Цены</a>'
+              '<a href="/uslugi/sborka-elektroshchita-spb/">Сборка щита</a><a href="/uslugi/elektrika-v-chastnom-dome-spb/">Электрика в доме</a>'
+              '<a href="/uslugi/electric-spb/">Вызов электрика</a><a href="/contacts/">Контакты</a><a href="/otzyvy/">Отзывы</a><a href="/blog/">Статьи</a>'
+              '<a href="/privacy/">Конфиденциальность</a><a href="tel:+79601604425">+7 960 160-44-25</a></nav></footer>')
+    changed = 0
+    for f in ROOT.rglob("*.html"):
+        rel = f.relative_to(ROOT)
+        if any(part.startswith(".") for part in rel.parts) or rel.parts[0] in {"tools", "api", "node_modules", "privacy"}:
+            continue
+        text = f.read_text(encoding="utf-8")
+        new = re.sub(r'<nav class="nav" aria-label="Разделы">.*?</nav>', lambda m: nav, text, count=1, flags=re.S)
+        new = re.sub(r'<footer class="footer">.*?</footer>', lambda m: footer, new, count=1, flags=re.S)
+        if new != text:
+            f.write_text(new, encoding="utf-8")
+            changed += 1
+    print(f"навигация и футер обновлены: {changed} страниц")
+
+
 def build_sitemap(posts):
     today = date.today().isoformat()
     pages = []
@@ -329,11 +445,12 @@ def build_sitemap(posts):
         url_path = "/" if rel.parent == Path(".") else "/" + rel.parent.as_posix() + "/"
         lastmod = meta(text, "article:modified") or meta(text, "article:published") or today
         prio = "1.0" if url_path == "/" else ("0.9" if url_path.startswith(("/uslugi/", "/kalkulyator/", "/price/", "/raboty/")) else ("0.8" if url_path.startswith("/blog/") else "0.3"))
-        pages.append((url_path, lastmod, prio))
+        freq = "weekly" if url_path.startswith("/uslugi/") else "monthly"
+        pages.append((url_path, lastmod, prio, freq))
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for path, lastmod, prio in pages:
-        lines.append(f"  <url><loc>{BASE}{path}</loc><lastmod>{lastmod}</lastmod><priority>{prio}</priority></url>")
+    for path, lastmod, prio, freq in pages:
+        lines.append(f"  <url><loc>{BASE}{path}</loc><lastmod>{lastmod}</lastmod><changefreq>{freq}</changefreq><priority>{prio}</priority></url>")
     lines.append("</urlset>")
     (ROOT / "sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"sitemap.xml: страниц — {len(pages)}")
@@ -377,6 +494,9 @@ if __name__ == "__main__":
     build_home_latest(posts)
     build_home_faq_ld()
     build_chrome()
+    build_global_navigation()
+    normalize_image_attributes()
+    enrich_electrician_jsonld()
     build_sitemap(posts)
     bust_cache()
     check_placeholders()

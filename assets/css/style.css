@@ -458,3 +458,9 @@ input[type=range]{width:100%;accent-color:var(--amber);height:28px;margin:0}
 .case-link b{display:block;font-size:17px;margin-bottom:4px}
 .case-link span{display:block;font-size:14px;color:var(--muted-2);line-height:1.4}
 .case-link em{font-style:normal;color:#D98B3A;font-weight:600;font-size:14px;display:block;margin-top:6px}
+
+
+/* Резервирование места для динамического результата калькулятора: предотвращает сдвиг соседних блоков. */
+.calc__result{min-height:240px}
+.calc__price{min-height:1.05em}
+@media(max-width:640px){.calc__result{min-height:190px}}
