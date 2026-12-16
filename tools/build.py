@@ -319,7 +319,7 @@ def build_home_latest(posts):
 def enrich_electrician_jsonld():
     """Удаляет неподтверждённые реквизиты из всех Electrician-сущностей."""
     import json
-    removed_keys = ("address", "geo", "taxID", "identifier", "priceRange", "makesOffer")
+    allowed_keys = {"@type", "@id", "name", "telephone", "url", "openingHoursSpecification", "areaServed"}
     changed = 0
 
     def visit(node):
@@ -328,9 +328,11 @@ def enrich_electrician_jsonld():
             kind = node.get("@type", [])
             if kind == "Electrician" or (isinstance(kind, list) and "Electrician" in kind):
                 before = set(node)
-                for key in removed_keys:
-                    node.pop(key, None)
+                for key in list(node):
+                    if key not in allowed_keys:
+                        node.pop(key, None)
                 if set(node) != before:
+                    changed += 1
                     changed += 1
             for value in list(node.values()):
                 visit(value)
