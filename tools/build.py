@@ -319,7 +319,7 @@ def build_home_latest(posts):
 def enrich_electrician_jsonld():
     """Удаляет неподтверждённые реквизиты из всех Electrician-сущностей."""
     import json
-    allowed_keys = {"@type", "@id", "name", "telephone", "url", "openingHoursSpecification", "areaServed"}
+    allowed_keys = {"@type", "@id", "name", "telephone", "url", "openingHoursSpecification", "areaServed", "address"}
     changed = 0
 
     def visit(node):
