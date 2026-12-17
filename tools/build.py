@@ -295,8 +295,14 @@ def build_home_faq_ld():
     sec = re.search(r'<section class="section" id="faq">.*?</section>', text, re.S).group(0)
     qa = re.findall(r'<summary>(.*?)</summary>\s*<p[^>]*>(.*?)</p>', sec, re.S)
     strip = lambda x: html.unescape(re.sub(r"<[^>]+>", "", x)).strip()
+
+    def answer_text(question, answer_html):
+        if strip(question) == "Как вызвать электрика в СПб?":
+            answer_html = re.sub(r'<a\s+href="/uslugi/electric-spb/"[^>]*>.*?</a>', "", answer_html, flags=re.S)
+        return strip(answer_html)
+
     data = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
-        {"@type": "Question", "name": strip(q), "acceptedAnswer": {"@type": "Answer", "text": strip(a)}} for q, a in qa]}
+        {"@type": "Question", "name": strip(q), "acceptedAnswer": {"@type": "Answer", "text": answer_text(q, a)}} for q, a in qa]}
     ld = '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
     if "<!-- FAQLD:START" not in text:
         text2 = text.replace("</head>", "<!-- FAQLD:START — собирается tools/build.py -->\n<!-- FAQLD:END -->\n</head>", 1)
