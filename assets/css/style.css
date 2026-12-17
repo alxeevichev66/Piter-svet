@@ -538,3 +538,18 @@ input[type=range]{width:100%;accent-color:var(--amber);height:28px;margin:0}
 .symptom-cta{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:28px 0 36px;padding:18px 22px;border:1px solid rgba(217,139,58,.28);border-radius:18px;background:rgba(255,255,255,.035)}
 .symptom-cta .phone{font-weight:700}
 @media(max-width:760px){.symptom-cta{align-items:stretch;flex-direction:column;margin:22px 0 30px;padding:16px}.symptom-cta .btn{text-align:center}.symptom-cta .phone{text-align:center}.symptom-cta>a:last-child{text-align:center}}
+
+
+/* Разграничение симптомов на странице вызова: карточки с маркерами вместо нумерации. */
+.symptom-check{display:block;margin:0;max-width:none;padding:28px 32px}
+.symptom-check__list{display:grid;grid-template-columns:1fr;gap:10px;margin:0;padding:0;list-style:none}
+.symptom-check__item{display:flex;align-items:flex-start;gap:12px;padding:16px 18px;border-radius:16px;background:rgba(10,16,15,.28);color:var(--text-2);font-size:15.5px;line-height:1.55}
+.symptom-check__item strong{color:var(--text)}
+.symptom-check__icon{flex:none;width:9px;height:9px;margin:8px 2px 0;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px var(--amber-soft)}
+.symptom-check__note{margin:18px 0 0;color:var(--muted);font-size:14.5px;line-height:1.5}
+.call-cta{display:flex;justify-content:center;padding:28px 32px}
+@media(max-width:760px){
+  .symptom-check{padding:18px}
+  .symptom-check__item{padding:14px 12px;font-size:14.5px}
+  .call-cta{padding:20px 16px}
+}
