@@ -514,3 +514,27 @@ input[type=range]{width:100%;accent-color:var(--amber);height:28px;margin:0}
   .diagnostic-contact__social{gap:6px}
   .diagnostic-contact__social .btn{font-size:12px;padding:0 4px;min-height:42px}
 }
+
+
+/* Страница вызова мастера */
+.hero__facts{max-width:940px;color:var(--text-2);font-size:16px;line-height:1.7}
+.hero__phone{font-weight:700;font-size:19px;color:var(--text);padding:4px 8px}
+.hero__phone:hover{color:var(--amber-hover)}
+.section__actions{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.section__actions .phone{font-size:17px}
+.page--call{padding-bottom:0}
+.mobile-call-bar{display:none}
+@media(max-width:760px){
+  .hero__facts{font-size:14px;line-height:1.6}
+  .section__actions{align-items:stretch;flex-direction:column}
+  .section__actions .btn{width:100%}
+  .section__actions .phone{text-align:center;padding:8px}
+  .page--call{padding-bottom:78px}
+  .mobile-call-bar{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(18,24,24,.97);border-top:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px)}
+  .mobile-call-bar a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 8px;border-radius:12px;background:var(--amber);color:var(--amber-ink);font-weight:700;font-size:14px;text-align:center}
+  .mobile-call-bar a:last-child{background:rgba(255,255,255,.08);border:1px solid rgba(217,139,58,.55);color:var(--text)}
+}
+
+.symptom-cta{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:28px 0 36px;padding:18px 22px;border:1px solid rgba(217,139,58,.28);border-radius:18px;background:rgba(255,255,255,.035)}
+.symptom-cta .phone{font-weight:700}
+@media(max-width:760px){.symptom-cta{align-items:stretch;flex-direction:column;margin:22px 0 30px;padding:16px}.symptom-cta .btn{text-align:center}.symptom-cta .phone{text-align:center}.symptom-cta>a:last-child{text-align:center}}
