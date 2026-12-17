@@ -555,21 +555,27 @@ input[type=range]{width:100%;accent-color:var(--amber);height:28px;margin:0}
 }
 
 
-/* Единая структура диагностической страницы: заголовки и пояснения находятся внутри стеклянных карточек. */
+/* Единая структура диагностической страницы: отступы и компоновка повторяют основные карточки сайта. */
 .symptom-check>.section__head,
-.contact>.section__head{margin-bottom:22px}
+.contact>.section__head{margin:0 0 22px}
 .check>.check__intro{flex:1 1 100%;gap:10px}
-.check>.check__list{flex:1 1 100%;width:100%}
-.call-cta{flex-direction:column;align-items:center;gap:22px}
-.call-cta__intro{width:100%;max-width:760px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.check>.check__list{flex:1 1 100%;width:100%;min-width:0}
+.call-cta{width:100%;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.call-cta__intro{width:100%;max-width:760px;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
 .call-cta__text{margin:0;color:var(--muted);font-size:16px;line-height:1.6}
-.more-links{padding:32px;display:flex;flex-direction:column;gap:22px}
-.more-links .section__head{max-width:760px}
-.more-links__actions{display:flex;gap:12px;flex-wrap:wrap}
-.more-links__actions .btn{min-width:180px}
+.call-cta>.hero__contact-buttons{align-self:center;width:100%;max-width:360px;margin:0 auto}
+.symptom-check__item{padding:16px 18px}
+.more-links{width:100%;min-width:0;max-width:100%;padding:32px;display:flex;flex-direction:column;gap:22px;overflow:hidden}
+.more-links .section__head{width:100%;max-width:760px;min-width:0}
+.more-links__actions{display:flex;width:100%;min-width:0;gap:12px;flex-wrap:wrap}
+.more-links__actions .btn{min-width:180px;max-width:100%;box-sizing:border-box}
 @media(max-width:760px){
+  .symptom-check{padding:20px}
+  .symptom-check__item{padding:16px 16px;font-size:14.5px}
+  .call-cta{padding:20px 18px}
+  .call-cta>.hero__contact-buttons{width:100%;max-width:360px;margin:0 auto}
   .more-links{padding:20px}
-  .more-links__actions{display:grid;grid-template-columns:1fr;gap:10px;width:100%}
-  .more-links__actions .btn{width:100%}
+  .more-links__actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%;min-width:0}
+  .more-links__actions .btn{width:100%;min-width:0;max-width:100%}
   .call-cta__text{font-size:14.5px}
 }
