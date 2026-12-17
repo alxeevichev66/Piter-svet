@@ -298,7 +298,7 @@ def build_home_faq_ld():
 
     def answer_text(question, answer_html):
         if strip(question) == "Как вызвать электрика в СПб?":
-            answer_html = re.sub(r'<a\\s+href="/uslugi/electric-spb/"[^>]*>.*?</a>', "", answer_html, flags=re.S)
+            answer_html = re.sub(r'<a\s+href="/uslugi/electric-spb/"[^>]*>.*?</a>', "", answer_html, flags=re.S)
         return strip(answer_html)
 
     data = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
