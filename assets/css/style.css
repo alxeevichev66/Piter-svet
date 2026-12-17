@@ -534,3 +534,7 @@ input[type=range]{width:100%;accent-color:var(--amber);height:28px;margin:0}
   .mobile-call-bar a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 8px;border-radius:12px;background:var(--amber);color:var(--amber-ink);font-weight:700;font-size:14px;text-align:center}
   .mobile-call-bar a:last-child{background:rgba(255,255,255,.08);border:1px solid rgba(217,139,58,.55);color:var(--text)}
 }
+
+.symptom-cta{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:28px 0 36px;padding:18px 22px;border:1px solid rgba(217,139,58,.28);border-radius:18px;background:rgba(255,255,255,.035)}
+.symptom-cta .phone{font-weight:700}
+@media(max-width:760px){.symptom-cta{align-items:stretch;flex-direction:column;margin:22px 0 30px;padding:16px}.symptom-cta .btn{text-align:center}.symptom-cta .phone{text-align:center}.symptom-cta>a:last-child{text-align:center}}
