@@ -579,3 +579,13 @@ input[type=range]{width:100%;accent-color:var(--amber);height:28px;margin:0}
   .more-links__actions .btn{width:100%;min-width:0;max-width:100%}
   .call-cta__text{font-size:14.5px}
 }
+
+
+/* Выравнивание блока связи с мастером с карточками страницы. */
+.page--call .call-cta{padding:40px;gap:24px;background:var(--glass);border:0;border-radius:var(--radius);color:var(--text)}
+.page--call .call-cta__intro{max-width:760px;gap:12px}
+.page--call .call-cta__text{margin:0;color:var(--muted);font-family:var(--font);font-size:18px;line-height:1.6}
+@media(max-width:760px){
+  .page--call .call-cta{padding:20px;gap:18px}
+  .page--call .call-cta__text{font-size:14.5px;line-height:1.6}
+}
