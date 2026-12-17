@@ -151,6 +151,14 @@ p{margin:0}
 .card__price{margin-top:auto;font-family:var(--font-head);font-weight:700;font-size:22px}
 .card__price span{color:var(--sand)}
 
+
+/* Страница вызова мастера: единый список симптомов */
+.symptoms-panel{max-width:860px;padding:26px 30px;display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+.symptoms-panel__list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.symptoms-panel__list li{position:relative;padding-left:22px;color:var(--text-2);font-size:18px;line-height:1.45}
+.symptoms-panel__list li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.symptoms-panel>.btn{min-width:220px}
+
 /* ----- самопроверка ----- */
 .check{padding:40px;display:flex;flex-wrap:wrap;gap:40px;align-items:center}
 .check__intro{flex:1 1 320px;display:flex;flex-direction:column;gap:14px}
