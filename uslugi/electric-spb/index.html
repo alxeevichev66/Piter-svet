@@ -77,14 +77,14 @@ j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefo
           </div>
         </div>
         <div class="bento">
-          <div class="tile bento__stat" data-tile><span class="stat__label">Опыт мастеров</span><span class="stat__value">Более 6 <small>лет</small></span></div>
+          <div class="tile bento__stat" data-tile><span class="stat__label">Опыт мастера</span><span class="stat__value">Более 6 <small>лет</small></span></div>
           <div class="tile bento__stat" data-tile><span class="stat__label">Гарантия</span><span class="stat__value">До 3 <small>лет</small></span><span class="stat__note">На выполненные электромонтажные работы</span></div>
           <div class="tile bento__stat" data-tile><span class="stat__label">Выезд и осмотр</span><span class="stat__value">Бесплатно</span></div>
         </div>
       </section>
       <section class="section" id="problems">
-        <div class="section__head"><span class="kicker">Симптомы</span><h2 class="h2">Какие признаки могут указывать на неисправность</h2></div>
         <div class="tile symptom-check" data-tile>
+          <div class="section__head"><span class="kicker">Симптомы</span><h2 class="h2">Какие признаки могут указывать на неисправность</h2></div>
           <ul class="symptom-check__list">
             <li class="symptom-check__item"><span class="symptom-check__icon" aria-hidden="true"></span><span><strong>Выбивает автомат.</strong> Причиной могут быть перегрузка, короткое замыкание или повреждение линии.</span></li>
             <li class="symptom-check__item"><span class="symptom-check__icon" aria-hidden="true"></span><span><strong>Срабатывает УЗО.</strong> Это может указывать на утечку тока, повреждение изоляции или неисправность подключённого прибора.</span></li>
@@ -96,8 +96,9 @@ j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefo
         </div>
       </section>
       <section class="section" id="what-to-do">
-        <div class="section__head"><span class="kicker">Безопасность</span><h2 class="h2">Что делать прямо сейчас</h2></div>
-        <div class="tile check" data-tile><ol class="check__list">
+        <div class="tile check" data-tile>
+          <div class="check__intro"><span class="kicker">Безопасность</span><h2 class="h2">Что делать прямо сейчас</h2></div>
+          <ol class="check__list">
           <li class="check__item"><span class="check__icon">1</span><span>Не пользуйтесь искрящей или нагревающейся розеткой. Не подключайте к ней приборы и не пытайтесь проверить её повторно.</span></li>
           <li class="check__item"><span class="check__icon">2</span><span>Не удерживайте рычаг автомата и не включайте его снова и снова, если он отключается повторно.</span></li>
           <li class="check__item"><span class="check__icon">3</span><span>Не ставьте автомат мощнее. Номинал выбирают по параметрам кабеля и линии.</span></li>
@@ -106,7 +107,7 @@ j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefo
       </section>
       <section class="section" id="how-call">
         <div class="tile check" data-tile>
-          <div class="check__intro"><span class="kicker">Как проходит вызов</span><h2 class="h2">Как проходит вызов</h2></div>
+          <div class="check__intro"><span class="kicker">Этапы работы</span><h2 class="h2">Как проходит вызов</h2></div>
           <ol class="check__list">
             <li class="check__item"><span class="check__icon">1</span><span>Вы описываете симптом и адрес — согласуем время приезда.</span></li>
             <li class="check__item"><span class="check__icon">2</span><span>Мастер приезжает и проверяет щит, линии и оборудование приборами: мультиметром, мегаомметром, при необходимости — трассоискателем.</span></li>
@@ -118,6 +119,7 @@ j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefo
       </section>
       <section class="section" id="call-cta">
         <div class="tile call-cta" data-tile>
+          <div class="call-cta__intro"><span class="kicker">Связь с мастером</span><p class="call-cta__text">Остались вопросы или хотите согласовать время приезда? Свяжитесь удобным способом — ответим и поможем с дальнейшими действиями.</p></div>
           <div class="hero__contact-buttons">
             <a class="btn btn--accent" href="#contact">Вызвать мастера</a>
             <a class="btn btn--ghost" href="tel:+79601604425">Позвонить</a>
@@ -130,8 +132,8 @@ j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefo
         </div>
       </section>
       <section class="section" id="contact">
-        <div class="section__head"><span class="kicker">Запись на выезд</span><h2 class="h2">Запланировать выезд электрика</h2><p class="lead-text">Позвоните по номеру <a class="phone" href="tel:+79601604425">+7 960 160-44-25</a> или оставьте заявку. Укажите удобную дату — свяжемся с вами и подтвердим время приезда.</p></div>
         <div class="tile contact" data-tile>
+          <div class="section__head"><span class="kicker">Запись на выезд</span><h2 class="h2">Запланировать выезд электрика</h2><p class="lead-text">Позвоните по номеру <a class="phone" href="tel:+79601604425">+7 960 160-44-25</a> или оставьте заявку. Укажите удобную дату — свяжемся с вами и подтвердим время приезда.</p></div>
           <form class="form" id="lead-form" action="/api/lead.php" method="post" novalidate>
             <label class="field">Как к вам обращаться<input type="text" name="name" autocomplete="name" placeholder="Ваше имя" maxlength="80" required></label>
             <label class="field">Номер телефона<input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="+7" required maxlength="18"></label>
@@ -158,6 +160,16 @@ j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefo
 <details><summary>Что если неисправность в технике, а не в проводке?</summary><p style="margin-top:10px">Скажем об этом прямо и не будем предлагать лишние работы. Ремонтом бытовой техники мы не занимаемся, но поиск неисправностей в электропроводке — наш профиль.</p></details>
 <details><summary>Сколько мастеров приедет?</summary><p style="margin-top:10px">На вызов и диагностику приезжает один мастер. Бригада из 3–4 мастеров выезжает только на монтаж квартир.</p></details>
 </div></section>
+      <section class="section" id="more">
+        <div class="tile more-links" data-tile>
+          <div class="section__head"><span class="kicker">Ещё о нашей работе</span><h2 class="h2">Посмотрите примеры и полезные материалы</h2><p class="lead-text">Показываем, как выполняем электромонтаж, и делимся практическими рекомендациями.</p></div>
+          <div class="more-links__actions">
+            <a class="btn btn--tile" href="/raboty/">Примеры работ</a>
+            <a class="btn btn--tile" href="/blog/">Полезные статьи</a>
+            <a class="btn btn--tile" href="/uslugi/">Все услуги</a>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="footer"><span>© 2026 Токоград · электромонтаж в Санкт-Петербурге</span><nav aria-label="Нижнее меню"><a href="/uslugi/">Услуги</a><a href="/price/">Цены</a><a href="/contacts/">Контакты</a><a href="/blog/">Статьи</a><a href="/privacy/">Конфиденциальность</a><a href="tel:+79601604425">+7 960 160-44-25</a></nav></footer>
