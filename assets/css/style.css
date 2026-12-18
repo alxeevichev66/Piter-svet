@@ -116,6 +116,11 @@ p{margin:0}
 .hero__title em{font-style:normal;color:var(--amber)}
 .hero__text{font-size:18px;color:var(--muted);max-width:600px}
 .hero__actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.hero__contacts{width:100%;max-width:860px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.hero__phone{width:100%;justify-content:center}
+.hero__messengers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hero__messengers .btn{justify-content:center;min-width:0}
+@media(max-width:480px){.hero__contacts{padding:12px}.hero__messengers{gap:6px}.hero__messengers .btn{padding-left:8px;padding-right:8px;font-size:13px}}
  .hero__callout{width:100%;max-width:860px;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:18px}
 .hero__callout-copy{display:flex;flex-direction:column;gap:5px}
 .hero__callout h2{font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--text)}
